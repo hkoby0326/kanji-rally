@@ -259,6 +259,7 @@ details.panel summary{cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;fo
       <div class="lab">けっか</div>
       <div class="big" id="rScore"></div>
       <div class="verdict" id="rVerdict"></div>
+      <a id="questDone" style="display:none;padding:12px;background:#11544b;color:white;border-radius:14px;font-weight:bold;text-decoration:none" href="https://kouki-quest-court.localsquirrel32.chatgpt.site/#kanji-complete" rel="noreferrer">QUEST に記録してもどる</a>
     </div>
     <div class="panel" id="rMissBox">
       <h2>まちがえた漢字は、また出てくるよ</h2>
@@ -636,6 +637,11 @@ function finish() {
   const set = { kind: 'set', at: stamp(new Date(setMeta.at)), day: dayKey(TODAY()), mode: S.t, range: rangeLabel(), n, ok, missed: setMeta.missed };
   state.sets = (state.sets || []).concat([{ at: set.at, mode: set.mode, range: set.range, n, ok, missed: set.missed }]).slice(-40);
   push(set);
+  if(location.search.includes('from=quest') && n>0){
+    $('questDone').style.display='inline-block';
+    const back=document.querySelector('a[href="https://kouki-quest-court.localsquirrel32.chatgpt.site/"]');
+    if(back)back.href=$('questDone').href;
+  }
   $('rScore').innerHTML = `${ok}<small> / ${n}</small>`;
   $('rVerdict').textContent = r === 1 ? 'パーフェクト！ラブゲームで勝ち！' : r >= .8 ? 'すばらしい！このセットはきみのもの' : r >= .6 ? 'いいラリー！あと少しでセットが取れる' : 'まちがえた漢字は、また明日も出てくるよ';
   const miss = setMeta.missed.map(k => BYK.get(k)).filter(Boolean);
