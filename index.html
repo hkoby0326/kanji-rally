@@ -180,6 +180,35 @@ details.panel summary{cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;fo
   .fb{animation:pop .22s ease-out}
   @keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
 }
+.pips{display:grid;grid-template-columns:repeat(10,1fr);max-width:355px;gap:6px}
+.pip{width:min(100%,13px);height:auto;aspect-ratio:1}
+#qnum{white-space:nowrap}
+.qtype.t-write{background:#14695c}
+.qtag.fresh{border-color:var(--read);color:var(--read)}
+.mixlist{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mixlist span{border-radius:8px;background:var(--court-4);padding:5px 9px;font-size:14px;font-weight:bold}
+#ink{display:block;touch-action:none;user-select:none;-webkit-user-select:none;width:min(100%,300px,39svh);height:auto;aspect-ratio:1;margin:12px auto;border-radius:12px;box-shadow:0 0 0 2px #93b2ac;cursor:crosshair;background:linear-gradient(to right,transparent 49.7%,#d8e7e3 49.7% 50.3%,transparent 50.3%),linear-gradient(transparent 49.7%,#d8e7e3 49.7% 50.3%,transparent 50.3%),#fff}
+#pad{text-align:center}
+.inkRow,#candidates{display:flex;justify-content:center;gap:7px}
+.inkRow button,#candidates button,.switch,#unsure{border:1px solid var(--btn-b);background:var(--btn);border-radius:12px;font-size:14px;padding:7px 10px;min-height:44px;font-weight:bold}
+.switch{margin-left:auto}
+#unsure{border:0;background:none;text-decoration:underline;color:var(--sub)}
+#checkInk{background:#14695c;color:white;border-color:transparent;padding-inline:18px}
+.inkRow button:disabled{opacity:.46}
+#inkStatus{margin:8px auto 2px}
+#candidates button{font-size:36px;min-width:70px;line-height:1.4;padding:4px 10px;border:2px solid #62ab9e}
+#candidates button:hover{background:var(--court-4)}
+#qcard:has(#ink) .qsen{font-size:19px;line-height:2;margin:6px 0 0}
+#qcard:has(#ink) .qask{text-align:center;font-size:16px;margin-top:4px}
+#quiz:not([hidden]) ~ *{scroll-margin:10px}
+@media(max-width:540px){
+  .qcard{padding:13px 12px}.today div{padding:10px 6px}
+  .scorebar{gap:7px}.pips{gap:4px}
+  .inkRow button,#checkInk,.switch{font-size:13px;padding-inline:8px}
+  .qtype,.qtag{padding-inline:7px}
+  .qtop{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -206,32 +235,13 @@ details.panel summary{cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;fo
         <div><b id="tdMaster">0</b><span>おぼえた漢字</span></div>
       </div>
     </div>
-    <button class="go" id="start" disabled>サーブ！（スタート）<small id="startNote"></small></button>
+    <button class="go" id="start" disabled>20問 スタート！<small id="startNote"></small></button>
 
     <div class="panel row">
       <div>
-        <div class="lab">問題の数</div>
-        <div class="chips" id="nChips">
-          <button class="chip" data-v="10">10問</button>
-          <button class="chip" data-v="15">15問</button>
-          <button class="chip" data-v="20">20問</button>
-        </div>
-      </div>
-      <div>
-        <div class="lab">問題のしゅるい</div>
-        <div class="chips" id="tChips">
-          <button class="chip" data-v="mix">まぜる</button>
-          <button class="chip" data-v="read">読み方</button>
-          <button class="chip" data-v="mean">意味</button>
-        </div>
-      </div>
-      <div>
-        <div class="lab">出し方</div>
-        <div class="chips" id="sChips">
-          <button class="chip" data-v="auto">おまかせ（ふくしゅう＋新しい漢字）</button>
-          <button class="chip" data-v="review">ふくしゅうだけ</button>
-          <button class="chip" data-v="new">新しい漢字だけ</button>
-        </div>
+        <strong>1セット 20問</strong>　<span class="note">5しゅるいを4問ずつ</span>
+        <div class="mixlist"><span>言葉の読み</span><span>一字の読み</span><span>言葉の意味</span><span>穴うめ</span><span>手書き</span></div>
+        <div class="note">まちがえた字は、つぎのセットで先にえらぶよ。手書きは、書いた字を読みとってから、じぶんで答えをえらんでね。</div>
       </div>
       <div>
         <div class="lab">新しい漢字のはんい</div>
@@ -277,11 +287,12 @@ details.panel summary{cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;fo
       <div class="kpis">
         <div class="kpi"><b id="kSeen">0</b><span>取り組んだ漢字 / <span id="kTotal"></span></span></div>
         <div class="kpi"><b id="kMaster">0</b><span>定着（読み・意味とも）</span></div>
-        <div class="kpi"><b id="kDue">0</b><span>復習待ち（今日が期限）</span></div>
+        <div class="kpi"><b id="kDue">0</b><span>復習待ち（今日まで）</span></div>
         <div class="kpi"><b id="kStreak">0</b><span>連続学習日数</span></div>
       </div>
       <div class="mrow"><span class="sk">読み</span><div class="meter" id="meterR"></div><em id="mR"></em></div>
       <div class="mrow"><span class="sk mean">意味</span><div class="meter" id="meterM"></div><em id="mM"></em></div>
+      <p class="note">意味には、穴うめと手書きの問題も含みます。手書きは選んだ文字で採点し、筆跡は保存・送信しません。</p>
       <div class="legend">
         <span><i style="background:var(--court)"></i>定着（3回以上連続で正解）</span>
         <span><i style="background:var(--court-2)"></i>覚えかけ</span>
@@ -326,6 +337,7 @@ details.panel summary{cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;fo
       <div id="adminBody" style="margin-top:10px"></div>
     </details>
   </section>
+  <footer class="note" style="margin:20px 0;text-align:center">手書き用の筆画データは <a style="color:inherit" href="https://kanjivg.tagaini.net/" rel="noreferrer">KanjiVG</a> © 2009–2026 Ulrich Apel を加工して使用。<a style="color:inherit" href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noreferrer">CC BY-SA 3.0</a></footer>
 </main>
 
 <script>
@@ -413,7 +425,9 @@ function resetLocal(k) { SKILLS.forEach(s => delete state.items[k + '|' + s]); }
 function loadRemote() {
   if (!API) return;
   setSync('load');
-  fetch(API + '?action=state', { credentials: 'omit' })
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  fetch(API + '?action=state', { credentials: 'omit', signal:controller.signal })
     .then(r => r.json())
     .then(remote => {
       state.items = remote.items || {};
@@ -425,9 +439,10 @@ function loadRemote() {
         else if (o.kind === 'reset') resetLocal(o.k);
         else if (o.kind === 'set') state.sets.push({ at: o.at, mode: o.mode, range: o.range, n: o.n, ok: o.ok, missed: o.missed });
       });
-      saveLocal(); setSync('ok'); refreshAll(); send();
+      saveLocal(); setSync('ok'); send();
     })
-    .catch(() => { setSync('err'); });
+    .catch(() => { $('sync').textContent='記録を読みこめませんでした。この端末の記録で出題します。'; })
+    .finally(()=>{ clearTimeout(timer); loadingRecords=false; refreshAll(); });
 }
 
 // ---- item status ----
@@ -436,8 +451,11 @@ const level = st => !st ? 0 : st.b >= MASTER ? 3 : st.b >= 2 ? 2 : 1;
 const mastered = e => SKILLS.every(s => level(ST(e.k, s)) === 3);
 
 // ---- settings（この端末に保存） ----
-const S = { n: 10, t: 'mix', s: 'auto', r: 'all', sel: [] };
-try { Object.assign(S, JSON.parse(localStorage.getItem(LSS) || '{}')); } catch (e) {}
+const S = { r: 'all', sel: [] };
+try {
+  const old=JSON.parse(localStorage.getItem(LSS)||'{}');
+  if(old.r==='pick' && Array.isArray(old.sel)){S.r='pick';S.sel=old.sel;}
+} catch(e) {}
 const saveS = () => { try { localStorage.setItem(LSS, JSON.stringify(S)); } catch (e) {} };
 function bindChips(id, key, num) {
   const sync = () => [...$(id).children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v) === String(S[key])));
@@ -447,7 +465,7 @@ function bindChips(id, key, num) {
   });
   sync();
 }
-const skillsFor = () => S.t === 'mix' ? SKILLS : [S.t];
+
 const inRange = e => S.r === 'all' || !S.sel.length || S.sel.includes(e.unit);
 const rangeLabel = () => S.r === 'all' || !S.sel.length ? 'ぜんぶ' : S.sel.join('');
 
@@ -456,7 +474,7 @@ function renderUnits() {
   if (S.r !== 'pick') return;
   $('units').innerHTML = UNITS.map(u => {
     const ks = K.filter(e => e.unit === u);
-    const seen = ks.filter(e => skillsFor().some(s => ST(e.k, s))).length;
+    const seen = ks.filter(e => SKILLS.some(s => ST(e.k, s))).length;
     return `<button class="unit" data-u="${esc(u)}" aria-pressed="${S.sel.includes(u)}"><b>${esc(u)}</b><span class="ks kj">${esc(ks.map(e => e.k).join(''))}</span><span class="pr">${seen}/${ks.length}字 取り組み済み</span></button>`;
   }).join('');
 }
@@ -467,57 +485,219 @@ $('units').addEventListener('click', e => {
   saveS(); refreshHome();
 });
 
+// A review is a previously encountered character, even if its question type is new.
+const seen = e => SKILLS.some(s => ST(e.k, s));
+const FORM_LABEL = {
+  read: ['言葉の読み', ''], readK: ['一字の読み', ''],
+  mean: ['言葉の意味', 't-mean'], meanR: ['穴うめ', 't-mean'], write: ['手書き', 't-write']
+};
+const FORMS = Object.keys(FORM_LABEL);
+const formSkill = f => f === 'read' || f === 'readK' ? 'read' : 'mean';
+const SIZE = 20;
 function dueItems() {
-  const t = dayKey(TODAY()), out = [];
-  K.forEach(e => skillsFor().forEach(s => { const st = ST(e.k, s); if (st && st.due <= t) out.push({ e, s, st }); }));
-  return out.sort((a, b) => (a.st.b - b.st.b) || (a.st.due < b.st.due ? -1 : a.st.due > b.st.due ? 1 : 0));
-}
-// 新しいもの：はんい内の漢字ごとに、まだ出ていない技能をひとつ（読み → 意味の順）
-function newItems() {
-  const sk = skillsFor(), out = [];
-  K.forEach(e => { if (!inRange(e)) return; const s = sk.find(s => !ST(e.k, s)); if (s) out.push({ e, s }); });
-  return out;
+  const today = dayKey(TODAY());
+  return shuffle(K).flatMap(e => SKILLS.map(s => ({e,s,st:ST(e.k,s)})))
+    .filter(x => x.st && x.st.due <= today)
+    .sort((a,b) => a.st.b-b.st.b || (a.st.b===0 ? String(b.st.last).localeCompare(String(a.st.last)) : a.st.due.localeCompare(b.st.due)));
 }
 function buildSet() {
-  const due = dueItems(), fresh = newItems(), n = S.n, picked = [], used = new Set();
-  const add = it => { if (picked.length < n && !used.has(it.e.k)) { picked.push(it); used.add(it.e.k); } };
-  if (S.s === 'review') due.forEach(add);
-  else if (S.s === 'new') fresh.forEach(add);
-  else {
-    const cap = Math.ceil(n * 0.6);
-    for (const it of due) { if (picked.length >= cap) break; add(it); }
-    fresh.forEach(add);
-    due.forEach(add);
+  const due = dueItems(), chosen = new Map();
+  const add = (e, s) => {
+    if (!chosen.has(e.k) && chosen.size < SIZE) chosen.set(e.k,{e,review:seen(e),s});
+  };
+  const known = K.filter(seen);
+  const fresh = K.filter(e => !seen(e) && inRange(e));
+  // Reserve eight new characters. For a small group, use known characters before expanding the range.
+  const reviews = Math.min(known.length, SIZE-Math.min(8,fresh.length));
+  for (const {e,s} of due) if (chosen.size < reviews) add(e,s);
+  const byDate = e => SKILLS.map(s => ST(e.k,s)?.due).filter(Boolean).sort()[0];
+  for (const e of shuffle(known).sort((a,b)=>byDate(a).localeCompare(byDate(b)))) {
+    if (chosen.size < reviews) add(e);
   }
-  return shuffle(picked);
+  shuffle(fresh).forEach(e=>add(e));
+  shuffle(K.filter(e=>!seen(e))).forEach(e=>add(e));
+
+  // Make four shuffled rounds. Avoid adjacent identical forms, including at round boundaries.
+  const slots = [];
+  for (let i=0;i<4;i++) {
+    const round=shuffle(FORMS);
+    if (round[0]===slots[slots.length-1]?.f) [round[0],round[1]]=[round[1],round[0]];
+    for(const f of round) slots.push({f});
+  }
+  const pool=[...chosen.values()];
+  const place=(it,slot)=>{ slot.item=it; it.taken=true; };
+  // Give previously missed skills priority. Prefer familiar characters for handwriting.
+  function bySkill(it){
+    const free=shuffle(slots.filter(x=>!x.item && formSkill(x.f)===it.s));
+    if(free.length) place(it,free[0]);
+  }
+  pool.filter(it=>it.s && ST(it.e.k,it.s).b===0).forEach(bySkill);
+  const newPool=pool.filter(it=>!it.review);
+  const targets=shuffle(['read','readK','mean','meanR']).concat(shuffle(['read','readK','mean','meanR']));
+  for (const f of targets) {
+    const slot=pick(slots.filter(x=>!x.item && x.f===f));
+    if(slot && newPool.length) place(newPool.pop(),slot);
+  }
+  pool.filter(it=>it.s && !it.taken).forEach(bySkill);
+  for(const slot of shuffle(slots.filter(x=>!x.item)).sort((a,b)=>(b.f==='write')-(a.f==='write'))) {
+    const free=shuffle(pool.filter(it=>!it.taken));
+    const skill=formSkill(slot.f);
+    const it=(slot.f==='write' && free.find(i=>i.review)) ||
+      free.find(i=>i.review && !ST(i.e.k,skill)) || free[0];
+    if(it) place(it,slot);
+  }
+  // Spread the new characters out by swapping within each form across rounds.
+  const count = i => slots.slice(5*i,5*i+5).filter(x=>x.item && !x.item.review).length;
+  for (let pass=0;pass<20;pass++) {
+    const idx=[0,1,2,3].sort((a,b)=>count(a)-count(b));
+    const lo=idx[0],hi=idx[3];
+    if(count(hi)-count(lo)<=1) break;
+    const a=slots.slice(5*hi,5*hi+5).find(x=>x.item && !x.item.review &&
+      slots.slice(5*lo,5*lo+5).some(y=>y.f===x.f && y.item?.review));
+    if(!a) break;
+    const b=slots.slice(5*lo,5*lo+5).find(x=>x.f===a.f);
+    [a.item,b.item]=[b.item,a.item];
+  }
+  return slots.filter(x=>x.item).map(({f,item})=>({e:item.e,review:item.review,f,s:formSkill(f)}));
 }
+let loadingRecords = Boolean(API);
 function refreshHome() {
-  const t = dayKey(TODAY()), td = state.days[t];
-  $('tdDone').textContent = td ? td.n : 0;
-  const due = dueItems(), fresh = newItems();
-  $('tdDue').textContent = new Set(due.map(it => it.e.k)).size;
-  $('tdMaster').textContent = K.filter(mastered).length;
+  const td=state.days[dayKey(TODAY())];
+  $('tdDone').textContent=td ? td.n : 0;
+  $('tdDue').textContent=new Set(dueItems().map(it=>it.e.k)).size;
+  $('tdMaster').textContent=K.filter(mastered).length;
   renderUnits();
-  $('rangeCount').textContent = `このはんいで、まだ出ていない問題 ${fresh.length}字`;
-  const avail = S.s === 'review' ? due.length : S.s === 'new' ? fresh.length : due.length + fresh.length;
-  $('start').disabled = !K.length || avail === 0;
-  const nd = new Set(due.map(it => it.e.k)).size;
-  $('startNote').textContent = S.s === 'review' && !nd ? 'きょうのふくしゅうは全部おわり！' :
-    S.s === 'new' && !fresh.length ? 'このはんいの漢字は、ぜんぶ出たよ' :
-    S.s !== 'new' && nd ? `ふくしゅう ${Math.min(nd, S.s === 'review' ? S.n : Math.ceil(S.n * .6))}字 ＋ 新しい漢字` : '新しい漢字にチャレンジ';
+  const fresh=K.filter(e=>!seen(e)&&inRange(e)).length;
+  const review=Math.min(K.filter(seen).length,SIZE-Math.min(8,fresh));
+  const extra=SIZE-review>fresh;
+  $('rangeCount').textContent='このはんいで、まだ出ていない漢字 '+fresh+'字'+(extra?'。20問に足りない分は、ほかのグループから出すよ。':'');
+  $('start').disabled=loadingRecords || K.length<SIZE;
+  $('startNote').textContent=loadingRecords?'記録を確認中…':[
+    review?'ふくしゅう '+review+'問':'',review<SIZE?'新しい漢字 '+(SIZE-review)+'問':''
+  ].filter(Boolean).join(' ＋ ');
 }
 
-// ---- questions ----
-// read : 例文の中の言葉の読み    readK: 漢字1字の読み
-// mean : 言葉の意味              meanR: 例文の□に入る漢字
-const FORMS = { read: [['read', .7], ['readK', .3]], mean: [['mean', .6], ['meanR', .4]] };
-const FORM_LABEL = { read: ['読み方', ''], readK: ['読み方', ''], mean: ['意味', 't-mean'], meanR: ['意味', 't-mean'] };
-function chooseForm(s, avoid) {
-  let fs = FORMS[s].filter(([f]) => f !== avoid); if (!fs.length) fs = FORMS[s];
-  let x = Math.random() * fs.reduce((a, [, w]) => a + w, 0);
-  for (const [f, w] of fs) { if ((x -= w) <= 0) return f; }
-  return fs[0][0];
+
+// Compact 6-point samples of KanjiVG paths, © 2009–2026 Ulrich Apel.
+// Adapted stroke data under CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+// https://github.com/KanjiVG/kanjivg/tree/master/kanji
+const inkData = {"悪":"NihLKGEldiOLIaAhN0U7Sz1SPlk/YEFnPUdXRHFBiz6hRJteQ2NUYWZfd12JXJtbVytaOltKXFpcalx6fCd+Nn1HfFd7aHp4LoBIf2J8fHqWeLB4MJovoS2nK60psya5Ro1YpXC2jL2qvaSsb4xxj3STd5d7mX6WpYmrjbCRtZa5m72h","暗":"HD8eUR5lHngeix6fIUI6P0dORmhFgkWcIGwoay9qNmk9aERnIJgnmC6XNZY8lUKVgheFHIUhhSeGLIYyXThuN381kDKiMLMxbERvSXFOc1N1WXZenTmdQJtHmU6XVZRbUmdoZn9klmKtYMRhZ3tpimmZaahpt2nGa36Ee553pY2kp6TBa5x2m4KajZmYmKOXa792voG9jLyWu6G7","安":"ahttIG0mbSxtMm04NTo0QDNHMU0uUyxaNz5TO284izaoNJ9IZEpbbkqPY5yGqqPCjGSFfneVZKlOuTXDHng/eGB0gHKhcMJx","医":"JClBKV0neiWXI7QkYDZeP1pHVU9QV0ldXkxrTHdKhEmQRpxGQXFWcWxvgm2Xa61qdFF1ZXF4Z4pZmEiieniDg42Ml5SinK6iLCstYyybSbWBsrmz","委":"iBh8H20kXydQKkAsLUNHQmFAej6UPK47aypuNm5Dbk9uXG1pZkFcTk9ZQWMybCJycEJ/S41TnFyrZLtpY25Xik2ibKiJtKTGjnqFkXWlYbRLwDPIHIo+iWCHgoWkg8WF","意":"ZhRpF2obah9qI2onNCxJLF4qcyiJJp4mSDNLN007UD9SRFNIhiyGMoM3gT1/QnxHGlE7UFxOfUueSr9KPWJAa0F1Qn5DiESSQWRaYnRgjl6Sc42MRHhTd2J2cXWAc49yRoxUi2GKb4l9iIuIKaknriW0IrkevhrCQqNTtWjBgMaZxpu4ZZxooGujb6VzpXaippqqnq6isqa2qrmv","育":"aRZsGmwfbCRsKWwuGjY6NlsyfC+dLb4tYzdUS0ReXVp3VJBOgkGJRY9KlE+ZVZxcTmxSfVKPUqFSs1LFUm50apNukpCSs4G5VIZghWyEeIOEgpCBVJ1gnGybeJmEmZCY","員":"Ohw+I0ArQTRDPEREPx5YHHAZiRebHpQ2REBVP2Y9dzuHOpg4QlNEY0RzRIRElESlRlVmUodPmWCYgZehRm1WbGZrdmqGaZZoR4ZXhGaDdoKGgZWARqBWn2aedZyFm5WbU6pPske4P742wy3Ih6qQrpi0oLqnwa7I","飲":"Px07KzM5KkUgURVbQydKKlAuVzJcN2E8QkFERURJRE5EU0RYKF07W05XV2JUdFGHLXM1cjxwRG9LblJtLYo0iTqIQYdIhk+FKV4reCqSKqw3s02kSpRNmVCdUaJTp1Ssexx5K3U6cEhqVmJjdEuGSZdFqUGwSaVWgl+BdXuKcp5lsFXAg3mNiJiXo6Wws76/","泳":"KCwsLTEwNTI5NT05IFklWyldLmAzYjZmILYotCysMKQ0mziTbBtxHnYheiV+KYEuWUZ8QoJigoaCqXGzRHJab2lzX4dTmkOpqVClWJ9el2OQaIdshm2PepqGpZKxnL6l","院":"GCsqKTslQTA5QDBPME87WkFoRHdBhjOIGyweSR5mHoQeoR2+fRx/IH8lfyp/MH81VzhXPlZEVEpTT1FVWjpvN4Q0mTKuMahCaFNxVHpSglGLUJRQVHJmcXhvim2ca65rcndxh2uXY6VYsku8h3SKjYqnlrqwur+q","運":"ViBVJFQpUi5RM084VyRtIYIfmBytG6grYTluOHo3hzWUNKA0XExfVWFeY2hkcmV8YU54S49IpkmjYJ53ZGJxYX1fiV2VXKJbZ3dydnx1h3SSc51yUY1ljXmLjYqiiLaJfSSAP4BagHWAkYCsJigqKy4uMjI2Njk6GmUzYDpqNoA9kymjIKZApl6ufbacvby8","駅":"ICIjMyNEI1YiZyF4JCQvIzohRSBQH1sePSQ+Mz5CPlE+YT5wJUAvPzk+RDxOO1g6JVovWTlXQ1ZNVVdUI3dAcVtzWJFSrUGyFJMUmBSeE6MTqBKuI48kkiaWJ5knnCigM4g0izaON5E4lTiYQoJDhUWIR4pIjUmQbimDKZcmqyioPKRRdVh/V4pWlFWeVKhTcip0RnNjcYBrnGC2gVqMbpeCpJaxqcO4","屋":"NShRKGwliCOhJZo/PkdSRmVFeUONQaBBOio8SDpmNIQroBq5S11dXHBaglmVV6dXcmFlclaBa3+Ae5Z3jWmTbZhynXehfKSCTp1fnXCbgZmSmKOYdIB3ineVd6B3q3e2OrpUu265ibejtr23","横":"Gk4mTzJOP01LS1hKPBxBPEFdQX9AoEDCP1E7XzRuLXsliR2WRmRKaE5rUW9Uc1h3XzZwNoI0lDKlMLcwcB10J3UydT12SHdTmxieIp0tnDmaRJlPVlZsVoJTmFGuUMRQY2lmc2d+aYlqlGufZmqAaJllsmaxf62YhlaJYYluiXuKh4qUa4F5f4Z+lHyie696bZl6mIaWkpaflauUeaJ2q3CyabhivlrDmaihrKixrra0vLrD","央":"NkQ6TjtZPGQ9cD57O0laRnhDlj+gVZpzHX49fV56fnefdb93ahptQGpmX4tHqSjAbXp7ioqYmqaptLy+","温":"KyYvKDQrOC48Mj42IFElUypWLlkzXDZgG6wlqyqjLpozkTeIWCtbN11EXlFgXWFqXC93LJEppTGgS5tkX0hsR3lGhkWTRJ9DY2RuY3lihGGPYZpgUIBViVaSV5xYplmvVYNwf4x9qHqtkKercIJyi3OTc5x0pXSujoCPiY2SjJuLpIqtPbJZsnSxkK+rrceu","化":"SihGOj1LM1snaht4Olg9bT2CPZY8qzzAsjqrRqBPlVeIXntjch51TXV9dqyevL6k","界":"OCA8Kz42QEJCTUNZPSNcIHsdmhudNpZUaiJsKmw0bD1tR21RQTxTOmU4dzeJNZs0RVZVVGVTdVKFUJVQXldWZkpzPn4wiSKSeFaFYpNuonqwhsGOU3xVjFScUaxKuj7Fg3aFhYWVhaWFtYXF","荷":"JTNCM18wfC6aLbctRRhKIEwpTjJPPFFFjRaOHownizCJOodCP1A7XjVrLHgjgxmONXQ4gzeSN6I3sTfBUlhoWH5VlVOrUsFSVXNYelqCW4pckl2aWndodHZyhHKCgH6OXpRllGyTc5J6kYGRnVmgcKCJoKGguZG5","階":"IiIzIkQeSihANzZGNkZAUkdgSW9FfjeAIyMlQiVhJYEloCXAYjxoO206czh4N343Xh5hMmFHYVxsX35UtiSxK6owozabOpM+jxqRMpFKmF+wYL1RhGCDZoBsfXF5dnZ6aHxqimmYaaVps2rBbICGfaB5qYyppqfAbZx4m4Saj5mbmKeYbLx4vIO7jrqauqW6","寒":"aRNsFm0bbR9tI20oNSo0MDM2MTwvQSxHNzBRLGwphyaiJaI0PkxQTGJJdUeHRZlFVDtYRVlRWV1aaFt0fDR+QH5MfFh7ZHpwP2JRYmNfdV2HW5lbKHpEeWB1fHKYcLRwVHlNhUSQOZktoSCnenSHf5SJopOvnL+iZYxrj3GSdpZ7moCeWrBjs2y2dbt9wITI","開":"JR4oPiheJ38noCfBKiI9H1AdWSlYPFdQKjgzNzw2RDRNM1YyKk8yTjtNRExMS1VKfhuAJIAugDmAQ4BNgh6wGLNFs3Szo6O6gjGMMZUwni+oLrEtgkiLR5VGnkanRbFER2dVZ2RlcmSAYo5iPIZPhmKFdYOJgZyCWW5cfFqMV5tPqEKyeWh8d3yGfJZ8pXu0","感":"MDkyTDFgLXQmhxmWMTpHOV02czOIMJ4tPVZGVk5VV1NgUWlRPWtAcEF2QnxEgkWIQW1OalxoaWdqcmd/RYRMg1OCW4JigWmBahV0NH9TkXCqhLd3nUqbWJVmjXOFf3uLkBSVFpkZnhyiH6UjLagrrym2Jrwiwx7ISKNYt23DhsifyaG6bptwnnGhdKR3pXmirZyxn7WiuKa7qr6u","館":"RBo/KDc2LkIjThdYSCdOK1MvWDRcOWA+Qj5EQkVGRUpFTkRSLFVAVFRRWGJWd1WLMG43bj9tRmxOa1VqL4o2iT2IRIdLhlKFK1Ytcy2RLa46t1KlTJVRm1WiWKlbsV25jBmQHpAkkCqQMJA2bjptQGxGa01qU2lZcD2CO5U5pze5NrREeFV6anqAepZ6rHrCfFiLVptTqlSoY6VzfHuFeY54l3egdal1fJWOk5+QsI+woKuxfLeGtpG1m7Sms7Cy","漢":"KCctKTEsNTA5Mzw4HlgkWyldLmEzZDZoH7ImryunL58ylzaPSC9eLnQsiSmfKLUoYxpnH2gmaSxqM2s6jxSQGo8hjSiML4s2VENYSllRWlhcX11mWUduRINBmD+kR55bX2NtYnphh1+VXqJcWHdnd3Z2hXSVc6RzS5BgkXWPioygi7WLe0Z9Y3qBc51gs0XBepCGmZKjn62rtrm8","岸":"bBRvGm8hbihuL242OiQ6PlM8bTiHNqI0phqoIaYopS+jNqE9OVlPWWVXfFSSUqlTO1o5bjSBLZMipBWzUnRgdG1ze3GIcJZwPJpVmW2WhZSekraScnZ1hnWWdad1t3TI","起":"JD8xPz4+SjxXOmQ6RB1HKUc1R0FHTUdaG2AqYDpeSVtZWWhZRWJIbUh5SIRIkEicSn9QflZ9XHxie2h8Mn4viyuYJaQesBW6L5ZKnmSmf6+ZtrW6dzOKM5wvri6tQKlSeFmDWY1Yl1eiVaxVe1p+cn+LlZKtkrmA","期":"IEEwQEE9UTthOXI4NSQ4ODhNOGI4dziNWhldLl1FXVtdcVyHOlhBWEdXTVZUVVpUOnFAcEdvTW5TbVptGJEskD+NUotmiHmIOp03pTKsLLImuB+9V5tcn2GjZahorWuzhiyKSIllh4KAnnK3iy+1KbpQunq6o6q0jFWVU51SplGvULdPinmTeJx4pXeudrd2","客":"ZxVqGWodaiFrJmsqNiw1MjQ4Mj4wQy1JODJSLm0rhymhKKA2XTpYR1BTSF4+aDRxWk57SHZgX3lFjiacTlhjZ3h1joKljr2WRplJoUqqS7NMvE3FSptemXOWiJSKpoW6UcBcv2i+c71+vYq7","急":"WxpWJ0wyQTs2RClMWClqKHsmhyt8OXBHPk5bTXhJlUWZXpN6OmZMZl5kcGGCX5RdPIBMgF19bXt+eI52Mpowoi6qK7InuSPAR5RYqm+6isGmwaexbZFvlXKYdpp6mXyVooimjKuQr5WymrWf","究":"aRZrGmwebCNsJ2wsNjE1NzQ8MkIwRy1MODVTMW0uiCujKqE5U0BQSUpRQ1g8XzRleDp7SX5XjFubW6pYX15gd1qPT6Y9uCfFNYNhe4Z6gKabwbuu","級":"NiExLyk9IEkkUzJbSzZATTBhIHQydkpvRGJIZktrTXBPdVF6NHs2iDaVNqM2sDa+JI8jliCdHaMZqRWvRodIi0qPS5NNl06ccDxwU2trZIJbl06sYDWVK5FPo2WKlWC3bmx+e42LnZutq8C2","去":"OU5OTmNLeEiMRaFFaRxtLG08bU1tXm1vGHk6eFx0fXCfbcFtZXpRlzexUrN2q5qkho6PlpifoKqntK3A","宮":"aRZrGmwfbCNsKGwsNjA1NjQ8MkEwRy1MODRSMW0uiCujKaE6RE9IV0pfS2dNb053SVNdUHJOhkuNWYdtTnRbc2dxc3CAb4xuaXdpfGaBY4Vgil6OQJFEmkakSK5KuEvBRpVfknePkIyWno+2Tb1bu2q6eLmHt5W2","球":"GjomOzE6PDhHNlI2NkA5UTljOXY5iDmaGW0lbTBsPGpHaFJnGqgkpi6iOJxCl0ySXEZvRYFDk0GmP7g/hBuIPYhgh4OHpnewYFxlX2libWVxaXRtU6VcomOaapJwinaCr1StWqpfpmSiaJ1slHqchaSQrJq2pMGsoRylH6girCavKrEu","橋":"F0sjTC9LO0lHRlNGOB48PTxePH88oDzAOkw2WzBqKXkghheUQlpFXkhiS2ZOalBumhaTH4glfClwLWQwW0JtQn8/kTyjOrU6gy1/OnlHcVNnXV1njj+YR6FOqlWzXL5hbVpxXnJkc2l0b3V0cFx9WYpXllacXZlqd3B+b4VujW2UbJxrWYFdjV+ZYKZhsmK+XoSBgaV+u4y1rqK7c5N2mHedeKN5qHqtd5WCk46RmZCdmJmkfKmCqImoj6eWppyl","局":"PCNXInIfjRyjIZo7Q0ZVRGdCekCMP589QSVCQj5fOHsulh+vQ2F1XKZWtniqqY22TH9PhVCNUpRTm1SiUIFhfnJ8g3qHh4OYVJ9enmicc5t9moeZ","曲":"I1AnZCl5K44soy64KFZZUIlLtlGxgqqyUCpTRFReVHhVk1athiGHPIVXhHOCjoCqLIJGfmF8e3mWd7B2MLJIsGCueKyQq6iq","業":"WxpeIF4nXi5eNV48exZ9HX0kfCt8M3s6OSc8Kj8uQjJEN0Y7nR2dIpsnmSuXMJQ0GEQ6Q1s/fTyfOsA6SUhMS05OUFFSVVRYhUKER4FKf058UXhUPF9PX2JddFuGWZlYPnZQdmF0c3KEcJZvKI1EjV+KeoeVhLCEaF9rcmuHa5trsGvEYItXmUulPrAwuSHAb4p9lYqgmKqmtLa8","区":"JjBBL1wsdymSJqwkiT2DU3ZnZ3pVikKYSFZbXm1pfnWOgpyRKTMraSugTrOFsLyw","苦":"JztEO2E4fjabNbg1Sh5OJ08xUDtRRFJOjxyPJY0uiziJQYZKH3A/cF5sfmqdaL1oakptVm1jbXBtfm2LQo5GmEeiSaxLt0zBRpFfjnmMkoqXnZC1T7xdu2q6eLmGuJO3","具":"QyNFNEVGRVhFakV8RyhnJIYglDWUVZR1SEJXQWU/dD6DPZI8SF1XXGVadFmDWJJWSHZXdGVzdHKCcJFvII8/j16MfYqdiLyJUppOpEWsPLMyuSi/hpyPoZenn66ltau9","銀":"QCE8LzQ8LEkjVRhfRC5KMU81VDpYQFxGKFcxVzlWQlRKU1JUG3YodjV0QnJPcFxwPFo/aT94P4g/mD+nHooijSWRKJUqmSyeV35Xg1SHUotPj0yTHrYrtDetQ6dPoFqaaiyAK5UooDSeSppgcEh5R4JFikSTQ5xCcWJ5YIFfiV6RXZlcay1uT25xbpRwtoieqmKnaqBvmnSTeYx9cnSCf5GNn5qup7+w","君":"OylaKXkmlySYQJJfHks+Sl5HfkSeQb5ANWlJaFxmb2ODYZZhaC1iS1doSIM2nCCxT4VTkFSbVaZXsli9U4lthYaCoICfmJqxWLlmt3S2g7WRtJ+z","係":"RSFBNTlHL1kjaRZ5NlY3ajd+N5M3qDe9pRyZJYorezBrM1w2fzR4Qm1NYVhuX3xmoj6MWXNxaYSLfK11oWSnaaxwsXe1friGh4OJj4mciaiJtYnBaJhnoWGoXK9Vtk68ppasnLKitqm7sL+4","血":"aydkNVpBT0xDVjZfMF41bDZ7OIs5mjqpNWdaY39gpV6kgZ2mWGdadFqAWo1bmlunfmN/cH5+fYt8mXumFKw3rFuqf6iip8ao","軽":"GjkoOTU4QzZQNF40Gk8eWSBjIW0jdySBHlQzUEhNW1BYZVN6I2gtZjdlQWNLYlZhJn0uezd6QHlIeFF3FJgjmDKWQZRQkl+SORc9OD1ZPHs8nDy+by+PK6E0kFB7aGB6cEB/TI5YnGWrcLx5a5B4kIWOk42gjK2MiXKMfYyKjJaMo4ywXLRwtIOylrGqsL2x","庫":"bBRuGG8dbyJvJ28sLzJJMmMvfi2YKrIqNDM1TDJlLH4ilRKpS0pdSm9IgEWSRKRESl9OaFByUXxShlSQTmJoX4JcnFqecZeKVHZidXFzf3KNcZxwVYtiim+IfIeJhpaFOKZSpmyjhaGfn7igcjZ1UnVwdY11q3XI","研":"HjcqNzY2QjROMloyNDwyTC5cKGsiehqILG0vdzCCMY0ymDOjMHBAbU9pV3NUglKSNJg7l0KWSZRQk1iSaCp4KogomCaoJbglYV91X4pdnluyWcZaey9+S35neoRxn2C2oSqkSKRlpIOkoaS+","県":"VxxaLFo9Wk9aYFpxXCF2HpEckzaTUZNsXDlnOHE3fDaGNpE1XFJmUXFQe0+GT5BOXWtna3JqfGmGaZBoNDY1YDqHZISPgbmAa4duk26fbqtuuG7ESppFpD2sNLIquSC+lJubn6KlqKqtsbK4","決":"IysoLiwxMTU0OTg+GVceWiJdJmAqZC5oFrUesiOqJ6IqmS6RTUllSX5Fl0GfUpdqPnNXc3Bwim2ja71tcxp3PnVibYZcpkC+eHKFgZKQn5+trr65","向":"YyVgMFo6U0RMTURWJlUqZit5K4ssnSyvK1pfVJJOtWGulJisTm9RdlJ/U4dUj1WXUnNjcHVuhmuHe4OMV5NhkmuQdY9/jomO","湖":"KCItJDEnNSs4LjszHkwiTidRK1QvVzNbHqUmoiqZLpEyiTaAQFJOU1tRaFB2ToNNYR9lMGVBZVNlZGV2SXhMgE6JT5JQm1GkTXpeeG52fXd7h3iXUZxZnGKbappzmXuYjyiTRZJikX+Km3mzkyq5KblRuXq5oqivlVKcUaJQqU+wT7ZOk3eadqF1qHWvdLZ0","港":"JiUsJzEqNi07MT41GlggWiVdKmAvYzRnHLAkrCikLJwwkzSLVD1lPXU6hjiXNqc2ZCBnK2g2aUFqTWtYjh2PKI4zjT+MSopVQF5YXnFbiVihVrlWamBka1x2VIBKiUCRiFqTZJ1vqHqzhMCLYX1wfX96j3iSg46SX5ZpmHOXfZaHlZGUYZdjrW+9hb6cvKar","幸":"QDRSNGQydzCJLpwuaxZuIG4sbjduQm5OGVM6U1tQfU2eS8BLSFhMXE9hUmZVbFdxjlKNWIpeh2SDaX9uLnlHeWB3enWTc6xzPpZRl2OVdpSJkpyTbXlviG+Yb6dvt2/G","皿":"LkEyUjRlNnc3ijicNEZeQog+rkWob6GZVUZZV1poW3lcil2bgEOBVH9lfnd8iHuaFJ83oFqefZygm8Od","根":"Ek8hTy9NPUpMR1pFOyA/QD9gP4A/oT/BPE04XTJsK3siiRiWRllLXU9iU2dXbFpyaSWBJZkhpyylRKJcb0J5QYQ/jj2ZPKM7b155XYNbjVqXWKFXaSVtSm1wbZVxuI+is2CvaKhuoXSZepF/enOJfJWJoZeuo72u","祭":"PR07JzYvMDcpPiJFRCVgH141TU04YSBwOjY+OEI6RT1IQEtCKUctSjFNNFA4UzpWdiaJJpwhny6TPoVLbjp+QY1LnFarYbxoTWhZaGVncmZ+ZYplLYZGh2CFeYOTgqyDaoltl22kbbJpvl62R5lDojyqNLArtiK8jJiTnJqioKelrqq1","号":"Ph1CJUQvRjlIQkpMRCJbH3EciBmPKIg+S0ZZRWZDc0KAQI4/GV86XltafVeeVb9WXF5Tgnx5kIp+sF62","使":"QSQ9NjVGK1UhYxVxMVY0ajSANJY0rDTCWD1pPXo7ijmbN6w3VVZaXVtlXW1edV99W1pyV4lUn1GtXKRxYXdvdn51jXScc6tyfxqCP4Jlfotqq0q+WIhskH+bkqelsrm7","始":"PSg8RjVkLIBHjlukWE5UZU17QpAyoiCwGmEoYjZfRFtSV2BTkR6HO3dWc2yRY69boUqoUK1Wsl23Zbptb4JzjHWXdqJ3rHm3dIaKgqB+tn+yla2re7GGsJGvm66mrrGt","死":"KCtBK1sodCaOI6cjQDw+SThVMWAoah9zQ1BkTFpsSYk0pBq6NWw5cD50QnhFfEiBsUyrVqNdmWOPaYVtezp/YX+JgLGluruh","仕":"RRw/MDZCLFQhZBR0MFM0aTSANJc0rjTFRl9fYHleklysWsVbhCCHOodWh3KHjYepSqxirXqrkaqpqcGq","詩":"Mxg3HDsfPyNCJ0QsFj4lPjM9QTtQOV45JFYtVzZWP1RHU1BTJXAucDdvQG5JbFNsI4omkSeaKaIqqyuzJ442i0WJU4tPmUyoLa00rDusQqtKqlGqbTh9N4w2mzSrM7ozjhWSIZIukjuSSJJUX1l0WYhXnFWxU8VTY3d3d4p1nnOxccVwpFmocaiKqKOovJm8eIh8jICQg5SGmYie","次":"IjUnNy06MT02QTpGGKwhpiacLJMyijeAbCBqLmM8W0lTVkhhX09zTYZJmkSkS5dacmJwd2mLX51RrUC5c3KAgY2Pm52pq7m2","歯":"aBhsImwtbThtQ21ObzR5MoIxjDCVL58uOys/Mj86P0E/ST9RHlM9VFxRe06aS7pMSmNNZlBpU2xVcFd0jF6LYohmhGqBbX5wQX9Tf2R9dnuHepl5alxta218bYxtnW2uZ35iiFuQVJdMnUOjdIl7jYKQh5WNmpKgMGYxjy65U7x9uae2qFqrbquDqpiqranC","指":"HU4rTjhMRkpUSGJHQxZHOkdfR4VHqji4H4grhTZ9QHZLblZmqx+jKJcujDSAOXQ9bRpwNnNTjlqrWr1IdHR3g3eTd6N3snfCeXiSdatzroyupa6+epiDl42Wl5WhlKuUebuDuo25l7mhuKu3","事":"HDI9Ml0vfS2dK70sPURASUFOQ1REWUVfQkZYRG1Cg0CZQJVUR1tXWmhZeFeJVppWN3BUcHFujmyce5WXHog9iF2FfYOdgb2BN6BKoF6ecZyFmpiaahRuOm5hbohur1y5","実":"aRZsG20hbSdtLG0yNTY0PDJCMEguTytUNjlSNm8zizCnLqU+RlZVVWRUc1KCUZJRQm5TbmRtdmuHaZhqMItIimGIeoaThKuEaT9sXmp+YJxMtDDEa4x5mIellbGkvLXE","式":"I09BT19LfUicRrpGLXo5ekV4UXZddWl1SXxMhEyMTJRMnEykI7Ezr0KpUaRhnnCYbxV5P4JqkpOutr6onBahGqYdqyGvJrIr","持":"H0oqSjVJQEdKRVVEPhxBPkFhQYRBpzKwHYQngTF5OnJDa0xkZTp0OoI4kDaeNaw1hheJJIkwiT2JSolXWVttW4FYllaqVL5UWXpteoJ4lnaqdL90mlyecp2JnaCdto+0cI10kHeTepd9m3+f","写":"JiElKSQxIjkgQR5IKSdJJGohih+qHqkxUEpcSGhHdEWAQ4xDUDJIYnJji3p+qVu1Gok7iVuFe4GbfryA","守":"aBJrF2sdayJrKGstKjApOCdAJEghUB5XKzhLNGswiy2rK6g9H3I+cVxtemqZZ7dnhUWIYYh+iJyJuXe4SYZOi1KPVpRZmlug","者":"OzRLNFsyazF6L4ovZhRpIGktaTppSGpVGVw7W11Yf1WhUsNSph6SPHlWXW0/giCUU3lViFWYVahVuFXIV3t1d5JzmouaqZnGWJxlm3GZfpiLl5eVWL9lvnG9fruKupe6","主":"VR1bIGEjZidrK3AwMk9ITl9LdUiLRqJGalBtYm12bYptnm6yOIJMgWF+dXyKep96H7o+uV22fLKbsLqx","酒":"KCItJDInNio6LT4xH08kUSlTLVYxWjVeHKglpiqfL5gzkTiJTSxjK3kokCamJLwkVk5YY1h4WI1YoVi2WlKDTatIumW6jrm2cS50PnNPcWBrcGB8jyqSPZJRk2SgbrNqXJJukICPko2kjLeLXLBuroCtkqylq7eq","取":"FCglKDYmSCRZImoiKC4qQipXKmsqgCqVLUs1SjxJREhMR1NGLGw0azxqRGlMaFRnFZskmTOUQY9Qi1+GUilWR1ZlVoRWolbBb0eVQaZQmHSClGOsaFp6aop7mo2rnr6s","受":"fhh0IWYmWSpLLj0wNjw5PzxDP0dBS0NPYDVjOGY7aT9rQ21HmimXMZE4iz+FRX5KKF0nZCZqJHEieCB+K11LWGtUi1GsTqtiRXVvcI50dJVTsS3FQYZYkW2fga2Wu63F","州":"KFYoXCZjJGkhbx10Oio+Rz1lOYMvnxu1U1dWW1pgXGVfamBvcCRzPnNZc3RzkHOrilSOWZJelWSYaZpvryKzQLNgsn+ynrK+","習":"JClAJ1onWkRaYEpmKjouOzI8Nj46QD1DI2UqZTBgNVw7WEFTcSSPIqwjrEKsYJ5qeDZ9OIE6hjyKPo5BdmF8YYJeh1qMV5JTbGZqbGhwZXVieV59QIJEjkaaR6dJs0rARYZjgoJ/oH+fnZq7SZ9ZnWqce5qMmZyYTLtbumu5ereKtpm2","拾":"FkghSSxHN0VCQ01CNR04PjhhOIM4pSmuFoMhfyt3NHA9aEZgfyJ6M3JDaFFdX1BrgCuLN5dEo1CvXL5laGZyZnxlhmSQY5pjX4ljkmSbZqRnrWi2ZI14io2HoYajmJ2sarJ1sYCwi6+WrqKt","終":"OB01LC05JEYmUTNaTjFDSDNdIXEycktpRFxIYEtkTmlQblJzOXc7hDuTO6E7sDu+J4kmkSOZIKAdqBmwSIRMiU6PUJVSm1SheyB4LHE3aUFgS1ZTgCieI5k8h1Vyalh6bEJ9SoxVm2GqbLt0eHh/e4Z+jIGShJiIcp58ooWnjq2Ws566","集":"TBRJIEMrOzUzPytIQTFEP0RORF5EbUR8dRJ0GHIdcCNtKGouRTNXMWovfC2PLKEqaTJsPmxKbFZtYm1uRkhWR2dGeESIQ5lBRl1WXGdbeFmIWJlXRnNacm5wgW+VbalsHI89jl2MfYqdiL2IanRthW2WbadtuW3KZ41cm0+mQbAyuSLAcY5+mYyjm6yptbi8","所":"IC8uMDwuSixXKWUoJFE2UElNW01ZX1ZxK3g1dz51SHRRc1tyKFMqZil5KIwknxywnxiaIZIoiS6BNHc5cT10UnRpcX9rlF6meFWHVJZRpk+1TMRLmleebJ6DnpmesJ7G","宿":"ahVtGW4fbiRuKW4uLDIrOSlAJ0clTiJVLThNNG0wji2uLKs+Qkw+WzZqLngkhRqSM3c3hjeWN6Y2tjbFV1lpWXtWjVSfUrFSgFuAYH9lfGp6b3d0YXdkhWSUZKRks2TCZnuBeJx1p4eloqO+Zphyl3+Wi5WXlKSTZrxyu366irmVuKG3","住":"Pig7OTNKK1oiaRh4NFI3ZzZ9NpM2qTbAbiB0I3onfyyEMYg3VlNpUntQjk+hTrROgFWEZ4R5hIuEnYSvWn9sf31+jnyfe7B7R7VgtHmzkrGrsMWy","重":"hhZ5H2kkWShJKzkuGkQ6Q1pAez2bO7w7OVk9Yz5uQHlChUOQPV1bWXhWllOfZ5iEQXJTcGZueGyKap1pQ4hUhmWEdoKHgZiAaSptRm1jbYBtnWy6P6FSoWSfd52Km5ybIsA/wFy+eLuVubK6","助":"LjIwRzBdMXQxijGgMjRNMFw9XFlcdVyQMlg6V0JVSlRSU1pSM3k6eEJ3SnZSdVp0H6UspDqgR5xVl2KTbVuWVL1Tt3yppI6vlCeVR45ngoZxoVq5","暑":"PxxDJEUuRzdJQUtKRR9fHXkakxmZK5FDSTJYMWgwdy6GLZYtTkVbRGhDdUKCQY9ARVxTXGFbb1l9WItYaUdsT2xXbF9saGxwHHg9dl5yf2+fbMBro0KOW3VwWoI9kiChVotYllmiWq1auVvEW45zi4uInJGaqZjBXKVopHWjgaKNoZqgXb5pvnS9f72LvJa7","消":"LyAzIzgmPClALEQwIk4nUCxTMVY1WjleIrYqsS+oNJ84lTyMhBeHIocuhzqHRohSVy1bMF80YjhlPGdBtCCzJq8srDKnN6I8Z1NqaGp+a5Rrq2vBbVaSUKpeq4Wrq5y3bXB4b4RtkGyca6hqbY15i4SKkImciKiH","昭":"IjUkSCRcJHAkhCSZJjdBMk9BT11PeU+VJ2MuYjZhPmBFX01eJpItkTWQPY9Fjk2NYi2DK6UmtjauV5phhDGBQXtRc2BpbV55ZoNpjWuYbKNurm+5aoeCg5mAsX6xlauscbJ+sYqwl6+jrrCu","乗":"iBV8HW4iXyZQKUEsMEFIQWA+eDyQOqg7HWA8YFtdelqZWLhZRklKUktcTGZNcE56kkGTTJJWkGGPa4x2MHxKfGR6fneYdrJ2aShsR2xmbIVspWzEZnpbiU+WQaIyrCK1cXt/h4yTmp+oqriz","勝":"HyoiRiJkIIEcnhC5JC5ILUlVSX5JpjeuJU8rTjJOOE0/TEVLJHErcDFwOG8/b0VuYSZlKmkubDNwOHI9qySqKqYvojOdOJk7YUtvS3xJiUiXRqRHVmRpZH1hkF+kXbddhBiFMYBKdmJpd1aIi1SVXqBoqnK1fMKDZI5+jJmHpZSdroy3hXCEgn6TdqNrsl29","商":"ahhtHW0ibSdtLG0xJDdCN2A0fjKbMLkxRz9LRE5JUU9TVFVajTiNP4pFiEyFUoJYLl8wcjCGMJowrjDCMmNjX5Nbr3GvoaC5W2dYb1J1THtFgT6GemN8bn16iXyUfKB6T5BSllOdVKRVrFazVJJlkHeOiIyKm4WsV7Bhr2uuda5/rYmt","章":"aBJqFmoaah5qImomOCxNK2IpdyeMJaIlTTNQNlI6VD5WQ1dHiC6IM4Y3gzuBP35EHlA9UF1MfUmdR71HPV9CZ0RxRnpIhEqOQmFcXnZbkFmYbZGGSHRXcmdxdm+FbpVsS4hZh2eFdISCgpCBKKJFomKffp2bm7ibaoltlm2jbbBtvW3K","植":"GUklSTJIPkZKRFZDOiI9Pz1ePXw9mz25O0s3WTFnKXUhgRiOQlhGW0pfTWNRZ1RraDt5O4o5mzirNrw2kB6TKJIykTyQRo5QdFN3Yndxd4F3kHegeVaTU61RsGmwg7Cdem2EbI9smWukaq5peYWEhI6DmYKjgq6BeZyEm46amZmjmK6YYHVilWixh6+nrcat","神":"NyA7Iz8mQylGLEowHE45S09NPmQrehSMP2hCeEKJQplCqkK7RGVKaVBtVnJbd2B8ZzxsSm1Yb2ZxdHKCbD+KOqg2wT29W7d5cFuAWo9ZnletVrxUdHyBeo55m3iod7Z2khSVOJVblX+Vo5XH","身":"ahNpGWYfYiReKFktRjBJP0lQSWBJcEmASjN5LY5IjneOpn28S0pYSWVHckV/RIxCTGRYYmVfcl5/XIxaJYg6h06BY3t4dY1vtEujZ4p9b5JTpDSy","申":"KzswSzNbNWw3fTmOMT5aO4M3rDeqXqOHNmJNYGRfe12SXKlbO4dPhmSEeIONgqGBaRRsN2xbbH9to23H","深":"ICAkIickKycuKjAuGFAcUSFUJVYoWSxdGLUgsSWpKaAtmDCPTChLLko0STpHQEZGTStmKH8lmCOxIqc1ZTVjP2BIW1FUWU1ghi6IO4lJklGfUa1PUXVidXNzhHGVcKZveVJ7aHx+fJR8qnzBd3Vwg2aQW51OqEGxfXaJgZaMo5ewob+p","世":"Fl86X11cgFmkV8dYayNuOG5Nb2NveG+Omx+dMpxGm1qabpmCcIZ6hYOFjISVg56DPDA+YjyVUbKErrew","進":"bRxqKmQ2XkFWTU5XYD9jUmNlY3hjjGOflhyVIpMokC2NMoo3ZENzQYI/kT2hO7A6ikONUo1gjG+MfoyNZFxyW4BZjlecVqtVZXVzdIJykHGeb6xvZZJ1kYaPlo6njbeMKSYuKTMtNzE7NT87GmUyYTtqNn87kyijHqc9pluteLaWvbS+","真":"LzBIL2AteCuRKakqaBJqG2kkaC5nN2VBP0VCU0RjRXJGgkiRREdjRIJBlk6UbZKMRl1VXGVadFmEWJNXR3NWcmVxdHCDb5JvSotYimaIdIeChpCFIKBAoF+ef5yem76bVKZQr0i3QL43xC7KiKiQrJixn7emvqvG","昔":"Oj5PPmM8dzqMOKA5USZVMFU8VkdWU1dehxuIKIY1hEKCT4BcG2Q8ZF1gfl2fW8BcSnpNiE2WTaVNtE3CTnxpeoR4kYmRpJG/UJtcmmmZdZmCmI6XT7xcu2i7dbqBuo65","全":"ZhheL1FEQVcwaBx2ZiJ3ModBl1GoYLtsQGxQbF9qb2h+Z45nZm5pe2mJaZhppmm0Q5BSkGCOb41+jI2MKbpDul64ebaTtK61","相":"GUwoTDdKRklVR2RGQhtFPEVeRX9FoUXDREs/XTZtLX0ijRabTGBRY1ZnW2tfcGJ1czt2VHZudoh2ona8eD6eOrtEu2u7kbq4eGWFZJJjn2GrYLhfeIuFipKIn4erhriGeLWFtJKzn7Krsbix","整":"Ji4zLj8sTCpYKWUoJEAnRShLKlErWCxeKEI5QEo+WztoQGNQLVg5V0RVT1RbUmZRRhVIKkg/SFRIaUh+RVZAYDlpMXEoeB9/T15UYVhkXWdga2RviBiGI4IufDh2QW9KgjeNNpg0ozKuL7kvojqbSpFXhmR5b2p4d0WGT5RboWewcsB5PIhPiGGGdISHgpqCaYprk2uda6drsWu7bZ91nn6dhpyPm5icRKFGpkerR7FIt0i9IsBAwF++fryeury8","息":"bBRrG2chYiddLFgxSTRMRExVTGZMd0yITjhrM4gvkUaRZJGCTVBaTmdMdUqCSY9HTmpbZ2hmdWSBYo5hToJbgGh/dH2Be456MKEupyyuKLQkuR+/QJxVsm/AjcWrxai0a5Ntl3Cbc593oXqdqI6skrGVtZq4nruk","想":"ITkvOTw4SjdXNWU1RhlJLUlBSVZJa0mARzlDRjtSMl0oaB1xT0VUSVhMXFBgVWNacyB2MnZEdld2aXZ7eCOVIK4krUGtXa16eD6DPo09lzyhO6s7eFmCWIxXllegVqtWeXaDdYx1lnSgdKpzMJsvoi2oK64osyW5SJRYqm65iMCjwaqzbY5vk3KXdpp7m32Wpo2skLCUtZi5nbyi","送":"YiNmKGstbjJyN3Q9nBybJJcskzOOOolAYEpvSn1IjEaaRalFU25nbnxrkWmlZ7pog0yDYX91dodplliihnmPgJiHoJCnma6kKCUuKDMsNzA7NT46GmUyYTppNoA7lCikIKc9plqteLWVu7K+","速":"WDJqMnwvji2hK7MqXkphUWNXZF5mZWdsYk12SopHnkSsTKZfaGh1ZoJlj2OcYqphghSFMYVPhWyFioaogWZ6c3F+Z4lck0+bjHSWep+Ap4evjraXKSYuKTMtNzE7Nj47GmYxYTtpNn87kyiiH6Q9o1qqeLOVu7K/","対":"RCBHJkcuRzVHPEdEGksqSjpISUVZQ2hCVFNPaEZ8Oo8soRywKmo3c0N9TolYlWCibVZ+Vo9ToFCxTsJOnRqhPaFhoYWhqZO1cHZ1eXl8fIB/g4KI","他":"PCc4OTFJKFkfaRR3LlYwazCAMZUxqjHARGRnXolSrEesZphzgB6DM4NKg2GDd4OOWk5dd12hfbSms7+b","打":"GkYoRzZGRERSQmBBQhpGPUZiRoZGqjWzHIgphTR9P3VKbVVlbD9+Po89oTuyOcM6mUOdX518nZmdtoy2","族":"OyE+Jz4tPjQ/Oj9BGUcnRzVFQkJQQF4/PV5UY097SJM+qS6xO0o4XDNuK4AikRegdx92KXIzbj1oRmJPdjyBO4w5lziiNq01eE52V3JgbWdob2J2dWN/Y4lhlF+eXaldXohwiIOFloOogbuBh2eHfIKReKRos1a9h4qTlJ2ep6mys7+7","題":"JiApKis1LEAuSy9WKiI9IFEdWilYPVZQLjo2OD43RjZONVc0MFA4Tz9ORk1NTVRMFmclZzVlRGNUYWRhQWhDckN9Q4hDk0OeRYFLgFGAV39df2N/K3ophiaSIp0cqBWyKphFoF+rerWVvbHCbSN8I4shmiCqHrkfjSeNLIswiTSHOIQ8cz52TnZedm52fnaOd0GSPqw8r1auca6MeFeDVo1Vl1SiU6xSeW+Dbo1tl2yha6treYiDh42Gl4WihKyEiI2FlICZe511oW+mnpGklamarp6ypLap","待":"Rx5BKDovMTYpPR9CSEJBUDhdLmojdReANGg3eTeMN543sDfCYDhvN301jDOaMqkygRiEI4QvhDuER4RST1hnWH5VlVOsUcRQUHpmen13k3Wpc79zmF+cdpyNnKWcvIy6bI1wkHSUd5h6nX2i","代":"PC04PjFOKV4fbRV7MVo0bTSBNJY0qjS+T1hjV3ZSiU2dSLBGaht0Q39skZKtssOtkB+UIZkknSahKqUt","第":"QBY9ITgsMjYrPyJHPS1GLE8rWCpgKWkoRzJKNU04UDtTP1VDhBSCHH4jeip1MW84gieNJ5cloiSsIrcimCyXMZQ1kTiOPIo/NlNRUmxOh0qhSZ1jNW5LbGBqdmeMZaJjN28+jW2GnIC5jp+hblNxanGCcZpxsnHJaIlfl1WjSa48uC7B","短":"NCIyLy47KUcjUhxdLEc0Rz1GRUVNQ1VDFW8jbjJsQWpQaF9pPEs+Yjt7NZMpqBi5QIZGi0uPT5RTmVafaDJ4Mocxli+lLbQtak9uV3BgcmlzcnV7b1KDT5dNqkutXKlvdnaBdYx0l3Oicq1xcYh0jXeSeph8nX2jpoGliqKSnpuao5aqW7Jxs4exna+yrsiw","談":"Lx4yITUkOCg7LDwwFUQhRC5CO0BHP1Q+Il0rXTNdO1tDWktaI3crdzN2O3RDc0xzIZAklyafJ6coryq3JZIzkEKOTpBLnkisK7IxsTiwPrBEr0uuYTJkNWY5aD1qQWtFpialK6EvnTOZNpU5fxaBKX48eE9uX2BsgD6LSJZRolquY7tqYYNjhmWJZ41okWmVqHenfKOBnoSaiJWLgGeCfXyTcadhtk3Bf4+LmZeko66vt72/","着":"SBhMHFAfUyNWJ1ksjhWNGosfhySEKYAuPTlROWQ3eDWLM58zajptQm1KbVJtWm1iQE9ST2ROdUyHSplJJGlDaGJlgWOgYL9fUmxLeUGEN48rmR+hVHlWiFaYVqlWuVbJWHx0eZB2lo+Wq5bHWJNkk3CSfJGIkJOPWatkqnCpfKiIp5OmWcNkwnDBfMGIwJPA","炭":"aRttIW0obTBsN2w/Oyo7Q1NDbUCHPqE8oiGkJ6QuozSjOqJBM15LXmNbe1mTV6tXN2A5czeFMpgrqSC5S31OgVGFVIlWjViRoXCfeJp+lYOPiYmOcmhzfW6TZKZUtkHAc4d9lIihlK2ht7C/","柱":"G08nUDRPQE1MTFhLPR5BPkFeQX5Bn0G/P1E6YDNuLHwjiRqWR2RLaE9sU3BXdFp4fRuDH4gjjSeRLJQyZE51TYZLl0moR7lIi1GPY492j4qPnY+wan54fod8lnulerR6WbRvs4aynLGysMix","注":"KyAvIzQmOSk9LUAxGFAdUyJWJlkqXS5iHbclsSqnL50zkzeJcRx3H30igieIK4wxVE9nT3pNjEufSrJKglSEZIR2hIiEmoSrXn1tfX16jXidd6x3QrFcsXavka2rq8at","帳":"F0EZThlcGWsZeRmHG0QzP0o+TFZLbkB1LhsyPDJdMn8yoTHCaSBsLmw9bE1sXGxrbCN2In8giR+THZ0cbjt3OoE5ijeTNpw1b1R5U4JRjFCVT59OU29obn1rkWimZbtlZHVoiGicaLB1rYSfo3Ghd517mX+VgpCFd3mGhZSSoaCvrcC2","丁":"HDA7MFsseiiaJbkmcC5zTnNuc49zr1+u","追":"hRaCHXwjdihvLWgxYzJlR2VdZXJliGWeZzx3Ooc3lzWbQZdQaFlyV31Vh1SSUpxRZ3R5cYtvnG2hep2MZ5Rzk36RipCWj6KOIicnKSsrMC40MTg1HmwzYzdtMoM1lCKjHKc8p1uuerWZu7m5","庭":"ahZtGm4fbiRuKm4vKjZFNl8zejGULq8uMDgzUzFuLokloxa5nkCYR5BNh1F9VXNYbHB7cIlumGyma7VrjFaPYY9tj3iPhI6Qc5R/lYyTmJKlkbGRPlVMVFpPV1xRaUt2SnhfcV2FVJlHqza6OotTlWqhgq2aubLC","定":"aRRsGW0fbSRtKmwwKjQqOilBJ0cmTSRTLTpNNm0yjC6tLKs/Q1ZVVWdTeFGKUJxQalZsZWx1bIVtlW2lbX53fYB7inqTeZx5SXNGgz+SNqEsriG6QJRXnm6ohbKcvLTC","調":"Lh8yIjUlOCg6LDwvFkIiQi5BO0BHPlM9Il4qXjJdOltCWkpaI3crdzN2O3VDc0tzIZAkmCagJ6gosCm4JZIzkEGNTpBLnkesKrIxsTexPrBEr0quZSpoSGdlZYNeoE+6aS6cJ7s7u267oaq4eE6CTotNlUufSqhKjTWQPpBIkFKQXJBmc2p/aotolmaiZa5leXx9gn6JgJCBl4KefX6Ke5h5pXqjiKCVg5qJmZCYlpidl6OX","鉄":"Phw5KzI5KUcgUxVfQSpHLkwyUTdVPVhDKVIxUjhRQFBIT1BOGnElcTBwPG5HbVNsOVQ8ZDx0PIU8lTymIoUkiSeOKZMqmCydU31TgVGGT4pMjkqTHbEosDSrPqZJoVSccDBvO2xFaE9jWV5jb057TYdMk0qeR6pGXnZwdYJzlHGmb7huhBqIPodigYZxpla9hnaQhZqUpKKwr726","転":"IDYtNjo0RzJUMGIvHlAiWSNjJG0mdyeBI1I4TU5JZEhkXWFzJmYyYz5hSl9WXWJbKHszeT53SXVUc19yGpgpmDmUSZFZjmiOPxlDOkNcQ35Cn0LBdDOBM44xnDCpLrYucWSBZJFioWCxXsFflGmLhX2fe7OYrLWlpY6slLKct6S7rL+1","都":"KTg0OD83SjZVNWA0RRdIIkktSTlJRElQFFcoVjxUUFJkUHhQbiJiOlNQQmQveBuJOHI6fjqLOpg6pTqxPG9SbWhsaYNomWivPIxEi0yKVYldiGaHPKlEqE2nVadepmalhS2YLKoosjKqRKFUoVWvYbhxvYO3lKaViC+LTYtri4mLqIvG","笛":"Ox05KTQ0Lj8nSSBSODpBOUk4UjZbNWQ0Pz9CQ0VGSEpLTk1ShxqFIoEqfDF3OHE/gzOOM5gyozGuL7gvmjiZPZdCk0aQSoxOL3c1hjeXOqc9tz/INHpbdINwqHKkmZ7AaExrYWt4a45spWy7Op1PmmSYeZWOk6ORQcJTwGW+eLyKu526","島":"ahNoGmQfYCRbKVYtRS9IQUhUSGdIekeNSjRhMHkskC2NRYdcSklXR2RFcUN/QoxBSl9WXmJcblt6WoZZSnVec3JxhW6ZbK1qSYxxh5iDuIqrr5C9XI9flF+aXqBepV6rNZszsEWyW65xq4epi4+NlouciqOJqoew","豆":"OSlNKWIndyWMI6AkPExBVENdRWZHb0l4QU9aTHNJjEeXVo5tS3RZc2dydXCDb5FvTIpRkFSVV5tZoVuoi4CJiYaSgpx+pHmsHrU9tly0e7Kasbmy","投":"HEooSTVIQUZNRFlEPx5DQENiQ4RDpzOvG4gohTJ8PXJHaVJgbiVwMW89bEloVWFecieMIpgvl0qsVLtEaG+La590i5FyqlS8Znx3iYiXmKWqsr28","度":"bhdwG3EgcSVxKnAvKzVGNWEyfDCXLbItNDg2VDNwLo0kqBbBQlNZUnBQh06eS7RLXT9gSGFSYVxiZmNwizqNQ4xLi1SKXIhlZWttanVpfWiFZ41nVIB4e4mEcp9WtjXGUoxmlXmii6+eu7PD","登":"NilVJGIwT0k5Xh5uLTwyPjZBOkQ+SEJMjCSLKIkrhy6EMYE0ait7NotDm0+rW7xkpjCkNKE4nTyZP5VCSlpXWmNYcFd8VYhVRW5IdUp8S4NNi06SSHBbbm9sgmqMdYeHUI5cjWiMdIqAiYyISpxNoFCkU6hVrFexh5WHm4ShgKZ8q3ivKbdFuGC2fLSXs7O1","動":"Xh5UJkcqOy4uMSE1GEYpRTlCSkBbPmw9HloiYiRrJnQnfSmGIlw4WE5VZFNnZ2J8J20zaz9qTGhYZ2VmK4A1fkB9S3xWe2F6QjJFSkViRXtFlEWsJ5kzmT+XS5VXk2OSHbcqtzezRa9Sq1+nd1afU79YuYCup5W0mSWaQ5RijIB/nGy1","湯":"LCMwJTUoOSs+L0EzH1gkWilcLl8yYzZnI7Yrsi+pM6E3mDqPXxxkJmYxZz1pSGtUZB97HJIZpSCiN55NaDZ0NH8zijKVMaAvbE52TX9MiUqTSZxITGZkZXtik2CrXsJebGpodGF8WoRSikqRZ32Le652uJCsspW8d4RyjmuXY55ZpVCrloCQkYWgea5rulvD","等":"QBY9IDgoMjAsNyQ+OixDK0sqUylbKGMoSjBNM083UTtTP1RDhBSCG38heyd2LHExgieMJ5UmnyWoI7IjkSyQMI40iziIPIVAOldOVmJUdlGKT55PaTxrRWtPa1lrYmtsInRAc15wfW2barlrMY9Lj2SMfoqYiLGIhHKHhYeZh62GwXe7U5lXnFqfXKNfpmCq","農":"OCc8Lz44QEFCSkRUPSlZJ3UkkiKdMpZOVxZbIFwrXTZeQV9MexN9HnwpezR5P3hKQTxTOmU5dziJNpo1RlBWT2VNdUyFS5VKN2ROZGVifGCTXqpeO2U8eTqNNKErtB3DUXZfd2x1enSHcpVxR4xbjG6KgYiUh6eGVZNYpFi1W8Nqunixl46Wk5OXkJqNnoqhapZ5noeolLKivLDF","配":"GC4nLzYuRSxUKmMqHVAfZR96H5AfpR+6H1JBTmFQYHJglF+2MjQ0QjNRMWAtbiZ8RDFFQUVSRWNLcVxwIZgtlzmWRZRRk12SIbUttDmzRbJRsV6wciuJKqAntSmxQK1Xc1x/XYxbmVqmWbNYdV13fnegjrOvssCb","波":"KicvKTMrNy46MT41HVIiVCZXKlouXTJiHLMkrymmLZ0ylDaLUUVUXFN0UIxIozm1VUhsRINAmj2xPqhQexh/KH85f0l/Wn9qZW6Hapxzi5Jyq1O7YntziISWlKSlsbi8","童":"ahRsGGwdbCFsJmwqPS9QL2MudiyJK5wrTjdRO1M/VUNXR1hMhjGGN4M8gEF+RnpKHVQ8U1tQek6ZTLhNP2NDa0V1R39JiEqSRGZfY3lgk16acpKLSHlYeGh3d3aHdZd0S41ZjGeLdYqDiZGIamZtd26JbpttrW2/Q6RVpGajeKGJoZuhI8BAwV6/fL6avbi+","倍":"QiA+MTdBL1EmYRxwNFA3ZTd7N5A3pje8fBx/IX8nfy1/M386WD1pPXo7izicN643ZktqT21UcFlyX3NlnUKcSppRl1iUX5FmTHJjcXpukWuoar9qY4pmlGedaKdqsWu7Z418ipGIpoemm6GvbLZ4tYS0kLOcsqex","発":"NyhUI1ozSkw0YhtyLD8xQTVEOkY+SkFOiBqGH4MkgCh8LHgvYil1OIdHmVesZsBxnzGdNpo6lz6TQY9ERGNSZGBibWB7X4leJos/iliHcYSKgqOCVGxWgVGXR6o3uiPEdGZ3g3ehf7ydvq2r","畑":"G00eUiFXJF0mYihoVDtUQ09KS1FGWEFeOSI8QztjOIQtoxi8PoZEi0qRTphSn1WmakJuVW9pb31wkXClbkaRQrQ+vVq6fbegkEWUVpRnlHmUi5WdcXGAcI5unG2qbLlrc6GAoI2em52onLWb","箱":"Oxw5JzQwLzkpQiJKNzdBNko1UzRcMmYxRzxKP0xCT0ZRSVJNehl5InYqczJuOmpCei6GLZIrnimpJ7UnkjSROY4+jEOJSIVMInAvcDxuSWxWaWRoRlVJakiASJZIrEjCR25CfDqKMpYooh2tToBTgleFWoldjWCRdF54cXiFeJl4rXjBeWKYXbJhsoCyn7K+en+FfZB7mnqleLB3epuEmY+YmpallbCUeriFt4+1mrSks6+y","反":"OC1PLWYqfSeUJaslPi5AST5lOIEvmyCzRlh0U5NafYNdpTS7S2pheXWLipyfrbe5","坂":"FlAhUSxPN01DS05KMyU2NzZKNl02cDaCF5IikCyLNoVAf0p5YC9xLoIslCmlJ7cnZjBoS2VmX4BVmUSubF6QWKJlk4Z9ol+2cHB/fY2Mmpyoq7m2","皮":"LUIwWi9zLIwlpBi5MkdOQmk/hTygO5lPaBxrKms5a0hrV2pmSGxvZ4hucY9UqjK+SH5ei3Kah6mct7PB","板":"F00jTS5LOklGR1JHNiI7PztdO3w7mzu6OU01Wy5oJ3UfgRaNP1xDYEdkS2hObVJyXzJuMX4vjiydKq0qYzNmTGRnYIFZmkuxa1iQUqFfk4J9oWC4cG5/fY2Nm52qq7u4","筆":"PhY7IDYqMDIpOiFBOS9CLkssVCtdKWYpRzNKNUw4TjtQP1JChReDHYEjfil6Lnc0himPKJgnoSWqJLMjli6VMpM2kTmOPIs/Qk9cTnZLkUmbWJRyIGhBZ2FjgWChXsJfRHtVe2Z5d3eIdpl2PpFSkmWQeI6LjJ6MKatFq2Coe6WXo7KjajxtWG11bZJsrmzL","悲":"VRlZMVlKVmNLeTiIKzczNzs2RDVMM1UyKVIyUjtQQ09MTlVNKG4wbzhtQGtIaFBmfRaBKoE+gVKBZoF7hi6NLZQsmyqjKaophkiOR5ZGnkWlQ61DhmSPY5hioWGqYbRgMp8xpi+tLbQquyfBUZReq3O7jcCnwKqvcop0jneRepR+lH+RqoivjLOPt5S6mL2e","美":"Rx9MI1AnVCxXMVo2jBiKHocjgyh/LXoxOzxPPGI6djiKNp02aTxsRGxObFdsYWxrQFVRVWNTdFGGT5hPNHBKb2Fsd2qNaKRoGpA7j1yMfImdhr6GanRmilyfTbE6vyTIbIt8l4uim62ruLzA","鼻":"axFqFWkZZxxlH2IiTiVRL1I6UkVTT1RaUihoJn0kjSuLQYlWVTdfNmo1dTV/NIozVEZfRmlFdER+Q4lDVVZfVWlVc1R9VIdTP2ZDbUR0RXxHhEiLRGhdZnZkj2KdbpaGa2dsbWxzbHlsf2yFR3dYdmh1eHSIc5lySolZiGiHdoaFhZSEH6I/o16gfZ6dnLycWY5anFiqU7ZKwT7Ig4uFl4Wjha+Fu4XH","氷":"aB5sP2xibIRsp1ywMDM2NTs4QDxEQEhEIWk5ZU9jRXk3jiagojKcPZJFiE19VHJbclx/a417m4qqmLqk","表":"PDBQL2MtdyuKKZ4paRRtIW0wbT9tTm1dQEdTR2ZEeEKLQJ5AIGM/Y11ffFyaWblZWWdRdkWDOI4qmBqhS4RNl02rVLhjq3KdmmiYb5R1jnuJf4KEZnp3hIiRmZ6pq7u1","病":"cxZ2G3chdyZ3LHYxOjZUNm00hzGgL7owPjhAVD9wO4wxpiG9HkwiTyVSKVYrWi5eFYgciCSEK4Axezh2VlVpVXtTjVGgT7JQUnlViFWXVaZVtlXFV318eaF1tYm1r6S5fliAan58eY5wnmKqg4qKjpCTlZman56l","秒":"VhpOI0MpNy8rMx44G1YpVThTRlFVTmNOQzBFTUVrRYhFpkXEQ1M+YzZyLYAjjRiaSmZPaVJtVnFZdVx6kB6TM5NIk12TcoVwe0N5THVUcFtrYmVprT6zQ7lIvU/CVcRcrWGmeZmOiKJ2s2HC","品":"PiVEMEY8SUhLVE1gRSlfJXoilCCUOY5TTlpcWWlYd1eFVpJUHIAhiyOYJKQmsSe9IYM3gEx9W4VXmlOvKLYytTyzRrJQsVqwdnx6h3yTfZ9+rIC4e4GSfal5uoC2l7KugbOMspexorGusLmv","服":"KCcrRCphKH8jnBi3LSpQK1BSUHlQnz+sLVA0TzpOQU1ITE5LLHIzcjlxQHBGb01uYiJ8IpYfpimdQYpEaCRqQ2liaYBpn2m+cWWPX6djnYCNnHm0d3aFg5KSn6Csrry6","負":"VhhRJEgvPjkzQidKViVpI3whgyp3OWxIQktFW0VtRX5Fj0WgR05nS4hHmFuYe5icR2dXZmdldmOGYpZhR4BXfmd9dnyGe5V6SJpXmWeYd5eGlpaVVKVPrka0PLozvynEhqaOq5Swm7ehvabE","部":"RxpKH0okSilKLkozIjgxOEE3UDRgMW8wL0AyRTVJN045UzpYYDhfP11GWk1XU1RaGWUsZD9iUmBlXnheLH4whjKPM5g0oTaqMIFCflR8Zn1kj2ChOKhBp0qmU6VbpGSjgyeYJq4juSyuP6FRoVGwXbptv3+7kquRhyiJR4lliYSJo4nC","返":"XyptK3woiiaZI6ckZCtlQGNWXmtXf0yRbEyMR5pUi3F1ilqbbF97aol3l4SmkLeaJS0qLy8yMzU3OTo9Hmc2YThtNoEzlSClGKg4qFeudrSUurS9","福":"Mh42ITolPShALEMwHkw5SFNGQ14ydB+KPmlBeUGKQZpBq0G7RWhJa01vUXNUd1h7ZiR2JIYiliGmH7YgbD5vRHFMclNzW3RicEGDPpU8pzmuRqlYdV6BXYxcmFujWq9ZZXlphWuTbKBtrm68aX2HeaV2vXy5mrS4jn2Rh5GRkZyRp5GybZh8l4uVm5SqkrmRb7Z9tYq0mLOlsrOx","平":"OiVPJGMieB+MHaEeNj08Q0FJRVFJWExgojGfO5pElE2OVYddHno+el93gHShcsFyayZuRW5lboZupm7G","物":"MTEvPStJJlQhXxpoME46TURLTUlXR2BHRxxKPEldSX5Jn0nAHowqiTaBQXpNclhqhyCDLH04dkRtTmRYdk2gSL9RtnqoooyyhVSAYXhscHdmglyLn0+aY5B1hYd3l2mm","命":"aBReKlA9P04sXRhqax56LIo6mUepVLtfTFFYUmRQcE58TYhOKm0udTB/MYgykjObMHFAb1BtXXFagVaRNJY8lkOVS5RSk1qSbGyFap5loXuak4ucc292gHaRdqN2tXbH","勉":"QBg9IzYtLzYnPh5FPClNKF0kYC5WO0xIKUwrVC1cLmQvbS91LU9BS1VJakdsWWZsSk1MUkxYTF5MZExqMW47bUZsUGtbamVpPXQ7gzWRLZ4kqhi0UHBTlFe4er+ev7mtfVybWLlVtXOpkJSbmy6ZR5NgiXh9jm2i","味":"FUcYUhldG2gccx1+GUsrSDxGR05DYEBxHHYkdSx0NHQ8c0VyW0JpQ3hBhz+VPaQ9UGdlZ3lkjmKiYLdgexd/OX9df4B/pH/HemZxd2WGWJNJoDmqgWWMc5eAo42wmr6k","放":"Qx5GI0cpRzBGNkY9GkIqQzpBST9ZPGk7QlxcYVl7UJRFrDCuQkZAWTlrL3wjjBWZiB+FLoA+ekxzW2poflCKUJdNpEuxSL1HoVSdbZOFhZtzrV27dmuFepKKn5quqr+2","役":"Px07JjQvLTYlPh1ERURBUzhgL2wkeBmCNmo5ezmNOZ85sTnEZyBpLmg9ZEpeV1VibCSHH5IskUepULc+YmyFZpdxhI9sqk6+X35ziYWXlqaps768","薬":"IC09LFoqdyiUJrEnRhhLHkwmTi5PNVA9iRSJHIcjhCuCMn86ZDhkO2M+YkFgRF5HTU1RVFJdU2ZUb1V4UU9jS3VIglGBY4B1VGFdYGVfbl53XX9cV3Rfc2dzbnJ2cX5wKEwsTjFRNVQ5VzxbIX4ofi56NHY6cUBtpj+kRKBJnE2YUZNUlGWZZ59rpW6qcq53IpZAlV6SfI+ajbiNan5tjW2cbattum3IaJJdn1CpQrMzuyTCcJR+nY2mm6+puLm+","面":"LChGKGAmeiSVIq8jZy1mNGM6YEBcRVhLHlAkZCZ5J44poyu4JFVWUIhMuU61gK2xTlVRZlF3UolSmlKsgVCEYYNzgoWBl4CpVG5dbWZtbmx3a4BqVI5djWWMbot2i3+KLLBFr16teKyRq6uq","問":"JR4pPylgKYIppCnFKSI+HlIaWCtXQFZVKjszOjs4RDdNNlU1K1QzUztSQ1FLUFNPgRmEI4QuhDmERIRQhRy0GLZHtne2pqK2hjKPMZgwoTCqL7MuhkqPSZhIoUeqRrNFSHJNe06EUI5Rl1KhTXdhdXVziXKKg4WXVJ1fnGmbdJp/mYmY","油":"LSAxIjUlOSg9LEAwHkoiTCdPK1IvVjJaGrIkrCqhMJc2jDyBU1RXZlh5WYtanluxWVh/VKZQvWG5h7OugyGHO4dWh3CHi4emW35ufIB7k3mmeLh3XapuqX+okKehprKm","由":"KFwubzCDMZczqzS/LmFbXIlYsV+rjaK6ZxttOG1XbXZtlW20M4lLh2OFe4OTgquBNrhMt2G1d7SMs6Ky","遊":"XRhgHWAjYClgL2A1QjpNOlg4YjZsNHczX1BzVXNpbH1kkFePXT5cT1dfUG5IfT6KjxeNIYoqhjSBPXtFji+XL58upyywK7gqiEuXSaZGsEimU5temV+ibaV8pYygnJSZfHGLcZlvqG62bMRtHyUjKCgsLDAvNDI5Fl4uWjRjJ3cyiiCbF543nlamda6Vt7S8","有":"ZxtjM1hJSl05byZ+HDw+PF85gDaiNMM0VVlYb1iFWJtYsljIWl5+WJZmlouVsYa9WnlleHF3fHaIdZN0WpRmk3GSfJGIkJOP","予":"OSBWH3QbkRiBLWo/VzVdOGM8aUBuRXJLHFVCVWlRj021S55oaVhucG6KbqRtvlu2","羊":"RBdIG0wgUCRTKVUujBWKHIYjgil9L3g0NT9LP2I8eDqOOKQ4OGNNY2Jgdl6LXaBeHIo8ilyHfIWdg72EakJsXGx3bJJsrmzJ","洋":"KSAuIzMmOCk9LUExHk0jUChTLlYzWTdeGLQirymlMJs2kT2GYBxkIGckayltLXAypxilH6EmnCyXMpE3VkJpQXxAjj6hPLQ8YWZwZn9ljmOdYaxhTJFjkHuOkouqicGJg0SFXoV4hZKFrIXG","葉":"LC1HLGIqfCiXJrImTxlSH1QmVS5WNVc8ihaLHYkjhiqEMYI4G1Y8Vl1TflCfTsBOaj9tRm1PbVdtYG5okzyVQ5RKk1GSWZBgb2Z2ZX5khWSNY5ViRUJIXk93a3WIdKV0MJJIkmGQeo6UjKyNanttim2ZbaltuGzIZ5Fcn0+qQbQyvSLEb5B8momjlq2jtrK+","陽":"ICQwJEEhRyxAOzhKOEtCVkhkSXNEgTaAIiYlRCVjJYEloCW/Zh9pKGoybDxtRW5PaSF/HpQbpiGiNp1LbTZ4NIIzjDKXMaEwcEx5SoFJikmTSJxHVmNrY4BglV6qXL9ccmhtcmZ7X4JWik2Qc3iTd7R0s5KmsI+6fIB2im6TZZtboVCnmn2TjYebeqhss1y8","流":"JSQpJy0qMS01MDg0GE4dUSFUJlgpXCxgGrIhriamKp0ulDKMdhp4HXgheCZ4KnguSDRdM3Ixhy+cLbEtbzlkTVZhbV2FWJ1SjECTRZlLnlGiWKZfWnJbglmSVKFMr0C6dGx3eneJd5h3p3e2kmWVfpWYmbGytMCj","落":"ITM/M1wwei6XLbUuRB5JJEstTTVPPlFGjhiPIYwqijKIO4ZEL08zUTdTO1Y+WUFdInAmcip0LncyejV+HromtiyuMac2nzuWb0ptU2hcYWRabFJycVaNUI1ke3pkjkqbZGJ0bYR4lYOljbeUXZ5gpWGsYrRjvGXDYaFyn4SdlZuZqJW5Zr5wvnq9hLyOu5i7","様":"E1AgUC5PO01JS1ZJOCA8QDxiPIM8pTzGOk82XzBvKX4hjBeaQmJGZUpoTWxQcFN0bRxxH3UieSZ8Kn8upxemHaIjnyiaLZYyYzxzPIQ6lDmlN7U3aFR3VIVTlFGiT7FPX21zbIZrmWmtZ8BniECMXIx6jJiMtXu4Ynxlf2mBbIRvh3KKWK5frGWnbKJynXiXtHaye69+q4KohaSIm5Ojmaqgsae4rsC0","緑":"NxwzKis2IkIpSzVTTTNBSTJdInEwdEhtRWJIZ0trTnBRdFJ6Nng5hTmUOaI4sTi/JI8jlyGeHqUbrBizSIpLj02UT5lQn1KkYiF5IZAepSGiOKBPYjtvO3s6hzmTOJ82VlZsVoFUl1KtUMRQiliNbo2EjZuNsYCwY25ncGt0bndye3SAXqdmpGyecpl4k36OsmaxbK1xqHajep5+loigj6mXsZ+6p8St","礼":"Ohw/IEQjSShNLFEwH04/TFxKSWQ0fR2URm5JfUmOSZ5Jr0m/TnFTdFh4XHxggWSGhiOJSolyiZuisb6e","両":"Li5HLmAreSiRJqomKFQraCx9LZItpy68LFtgVZVQuGSxmJqxajBtQ21XbWttf22TTnVPiFKaZZd5lI2Rj2ySdZF9kIaPj46Y","旅":"OiI9Jz4uPjQ+Oj5AGUYmRjNEP0JMP1g9PGBTaVGBSplBrzC0PEo6XTRwLYIjkxeidB1yKm01aUFjTFxXcj5/PYw7mDelNLIyiUKFUn5hdW9qfF6IfWx/fX+Of6B/sX/DrlKrWqdgo2adbJhxinCWe6CHqZOzn76q","和":"YR9ZKE4uQjM2Nyo6GlsrWzxZTFZdU25TSzZOUU5sTodOo06+TFhHaT54NIcplRyhUmxYb11yYndmfGqBeF58an53gIOBkIOcfWKUXqtbumO2erGRg5eNlpeVoZSrk7WS","路":"HCYgLiI3I0AlSCZRICkxJ0ElUSZON0tHJ00vTDZLPkpGSU5IOFE8XzxuPH08jDyaPW5CbkhtTWxTa1hrH3QifiKIIpMinSKoGawkqC+jOZ1El0+SeBp1J28zaD5hSVdTeCqYJZM/gllscVODakF7TYtbm2isdb5/Yoxllmefaalrs2y9Zo96jI+Ko4minZ+xbbh4t4K2jbWXtKGz","練":"Nx4zLSs6IkcpUDhWTzNDSTRfJHQxeUtzRWVJaUxuTnNReVJ+N3s6iDqXOqY6tDrDJ5AmmCSfIaYerRq0So5OklCWUptUoFalXzVwNYAykTChL7IvXU5gV2JiZGxmd2iBYVB7TZVKr0iwYax7ZWZ0ZIJjkWGfYK5fanx3e4R6kXidd6p3gxiHOoddh3+HoofFg3t9inOXaaNdrk+2iXuTiJ6Uqp+1qsOz","列":"IDIxMkEwUi1iK3IsSjNGRD9TNWEqbh16SE5nT1twSY4zqRnANGw6bz9zRHdIe0uAijqNR41VjWONcY1/riGyQrJlsoeyqaGv"};
+function normalizeInk(lines) {
+  const all=lines.flat(), xs=all.map(p=>p[0]), ys=all.map(p=>p[1]);
+  const l=Math.min(...xs), t=Math.min(...ys), w=Math.max(...xs)-l, h=Math.max(...ys)-t;
+  const size=Math.max(1,w,h);
+  return lines.map(line=>line.map(([x,y])=>[(x-l-w/2)/Math.max(size*.72,w),(y-t-h/2)/Math.max(size*.72,h)]));
 }
+function sampleInk(line) {
+  const d=[0];
+  for(let i=1;i<line.length;i++) d.push(d[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+  if(!d[d.length-1]) return Array(6).fill(line[0]);
+  let j=1;
+  return Array.from({length:6},(_,i)=>{
+    const target=d[d.length-1]*i/5;
+    while(j<line.length-1 && d[j]<target) j++;
+    const ratio=(target-d[j-1])/(d[j]-d[j-1]||1);
+    return line[j].map((v,k)=>line[j-1][k]+ratio*(v-line[j-1][k]));
+  });
+}
+let patterns;
+function recognizeInk(strokes) {
+  if(strokes.length<1 || strokes.length>26) return [];
+  if(!patterns) patterns=Object.entries(inkData).map(([kanji,b64])=>{
+    const v=Array.from(atob(b64),c=>c.charCodeAt(0)),lines=[];
+    for(let i=0;i<v.length;i+=12) lines.push(Array.from({length:6},(_,j)=>v.slice(i+j*2,i+j*2+2)));
+    return [kanji,normalizeInk(lines)];
+  });
+  const lines=strokes.map(sampleInk);
+  const points=lines.flat();
+  if([0,1].some(i=>Math.max(...points.map(p=>p[i]))-Math.min(...points.map(p=>p[i]))<22)) return [];
+  const src=normalizeInk(lines), ranks=[];
+  for(const [k,ref] of patterns) {
+    const gap=Math.abs(ref.length-src.length);
+    if(gap>Math.max(1,Math.floor(ref.length*.22))) continue;
+    const col=ref.map(()=>Infinity);
+    let error=0;
+    for(let i=0;i<src.length;i++){
+      let row=Infinity;
+      for(let j=0;j<ref.length;j++) {
+        let cost=0;
+        for(let h=0;h<6;h++) {
+          const a=src[i][h], b=ref[j][h];
+          cost+=(a[0]-b[0])**2+(a[1]-b[1])**2;
+        }
+        cost=Math.sqrt(cost/6)+.07*Math.abs((i+.5)/src.length-(j+.5)/ref.length);
+        row=Math.min(row,cost); col[j]=Math.min(col[j],cost);
+      }
+      error+=row;
+    }
+    const score=(error/src.length+col.reduce((a,b)=>a+b,0)/ref.length)/2+.027*gap;
+    if(score<.207) ranks.push({k,score});
+  }
+  ranks.sort((a,b)=>a.score-b.score);
+  return ranks.slice(0,3).filter(o=>o.score<=ranks[0].score+.060).map(o=>o.k);
+}
+function drawQuestion(q,tag) {
+  $('qcard').innerHTML='<div class="qtop"><span class="qtype t-write">手書き</span>'+tag+
+    '<button class="switch" id="toChoice">4たくにする</button></div>'+
+    '<div class="qsen">'+sentence(q,'box')+'</div><div class="qask">□に入る漢字を一字書こう</div>'+
+    '<div id="pad"><canvas width="600" height="600" id="ink" aria-label="指やペンで漢字を書くわく"></canvas>'+
+    '<div class="inkRow"><button id="undoInk">一画もどす</button><button id="clearInk">消す</button><button id="checkInk">読みとる</button></div>'+
+    '<div id="inkStatus" class="note" role="status"></div><div id="candidates"></div>'+
+    '<button id="unsure">わからない</button></div><div id="fb"></div>';
+  const c=$('ink'), ctx=c.getContext('2d'), strokes=[];
+  let pointer=null;
+  function update(message) {
+    ctx.clearRect(0,0,600,600);
+    ctx.lineWidth=13;ctx.strokeStyle='#172b38';ctx.lineCap=ctx.lineJoin='round';
+    for(const line of strokes){
+      ctx.beginPath();ctx.moveTo(...line[0]);ctx.lineTo(line[0][0]+.1,line[0][1]);
+      for(let i=1;i<line.length;i++) ctx.lineTo(...line[i]);
+      ctx.stroke();
+    }
+    $('inkStatus').textContent=message || (strokes.length?strokes.length+'画 ・ 書き終えたら「読みとる」をおしてね':'指やペンで、一画ずつ書いてね');
+    $('candidates').replaceChildren();
+    for(const id of ['undoInk','clearInk','checkInk']) $(id).disabled=!strokes.length||pointer!==null;
+  }
+  function point(e) {
+    const r=c.getBoundingClientRect();
+    return [600*(e.clientX-r.left)/r.width,600*(e.clientY-r.top)/r.height].map(v=>Math.max(0,Math.min(600,v)));
+  }
+  c.onpointerdown=e=>{
+    if(pointer!==null || e.button!==0 || results.length>qi) return;
+    if(strokes.length>=26){update('画数が多いよ。消して、もう一度書いてみよう');return;}
+    e.preventDefault(); c.setPointerCapture(e.pointerId);pointer=e.pointerId;
+    strokes.push([point(e)]);update();
+  };
+  c.onpointermove=e=>{
+    if(e.pointerId!==pointer) return;
+    const line=strokes[strokes.length-1], last=line[line.length-1], p=point(e);
+    if(Math.hypot(last[0]-p[0],last[1]-p[1])<2) return;
+    line.push(p);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();
+  };
+  c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{
+    if(e.pointerId!==pointer) return;
+    if(e.type==='pointerup') c.onpointermove(e);
+    else strokes.pop();
+    pointer=null;update();
+  };
+  $('undoInk').onclick=()=>{strokes.pop();update();};
+  $('clearInk').onclick=()=>{strokes.length=0;update();};
+  $('checkInk').onclick=()=>{
+    const best=recognizeInk(strokes);
+    update(best.length?'自分が書いた字をおして答えよう。なければ書き直せるよ。':'うまく読めなかったよ。大きく書き直すか、4たくにしよう。');
+    for(const k of best) {
+      const b=document.createElement('button');b.className='kj';b.textContent=k;
+      b.onclick=()=>answer(k);$('candidates').append(b);
+    }
+  };
+  $('unsure').onclick=()=>answer('');
+  $('toChoice').onclick=()=>{
+    if(results.length>qi) return;
+    q.f='meanR';q.opts=shuffle([q.e.k,...q.e.dk]);render();
+  };
+  update();
+}
+
 function readingChoices(e) {
   const ans = pick(e.on.concat(e.kun)), kata = isKata(ans);
   const mine = new Set((e.xr || []).concat(e.on.concat(e.kun).map(normR)));
@@ -531,11 +711,13 @@ function readingChoices(e) {
   }
   return { ans, opts: shuffle(out) };
 }
-function makeQ(it, avoid, avoidWord) {
-  const { e, s } = it, f = chooseForm(s, avoid);
-  let wi = Math.floor(Math.random() * e.words.length);
-  if (avoidWord != null && e.words.length > 1 && wi === avoidWord) wi = (wi + 1) % e.words.length;
-  const w = e.words[wi], q = { e, s, f, wi, w };
+function makeQ({e,s,f,review}) {
+  const blank=f==='write'||f==='meanR';
+  const words=blank ? e.words.filter(w=>w.w.includes(e.k)&&!w.s.includes(e.k)) : e.words;
+  const w=words.length ? pick(words) : e.k==='歯'
+    ? {...e.words[0],s:'むしばになったので、＿＿でみてもらった。'} : pick(e.words);
+  const q={e,s,f,w,review};
+  if(f==='write') return {...q,ans:e.k};
   if (f === 'read') return { ...q, ans: w.r, opts: shuffle([w.r, ...w.dr]) };
   if (f === 'mean') return { ...q, ans: w.m, opts: shuffle([w.m, ...w.dm]) };
   if (f === 'meanR') return { ...q, ans: e.k, opts: shuffle([e.k, ...e.dk]) };
@@ -544,8 +726,11 @@ function makeQ(it, avoid, avoidWord) {
 
 let Q = [], qi = 0, results = [], setMeta = null, shownAt = 0;
 function start() {
-  const its = buildSet(); if (!its.length) return;
-  Q = its.map(it => ({ ...makeQ(it), review: !!ST(it.e.k, it.s) }));
+  if (loadingRecords || K.length<SIZE) return;
+  const its = buildSet(); if (its.length!==SIZE) return;
+  Q = its.map(makeQ);
+  $('questDone').style.display='none';
+  document.querySelector('.wrap a').href='https://kouki-quest-court.localsquirrel32.chatgpt.site/';
   qi = 0; results = []; setMeta = { at: Date.now(), missed: [] };
   show('quiz'); render();
 }
@@ -555,7 +740,7 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 function pips() {
-  $('pips').innerHTML = Q.map((q, i) => `<span class="pip ${q.retry ? 're' : ''} ${i < results.length ? (results[i] ? 'ok' : 'ng') : i === qi ? 'now' : ''}"></span>`).join('');
+  $('pips').innerHTML = Q.map((q, i) => `<span class="pip ${i < results.length ? (results[i] ? 'ok' : 'ng') : i === qi ? 'now' : ''}"></span>`).join('');
   $('qnum').textContent = `${Math.min(qi + 1, Q.length)} / ${Q.length}`;
 }
 const KANA = ['ア', 'イ', 'ウ', 'エ'];
@@ -570,7 +755,13 @@ function sentence(q, how) {
 function render() {
   pips();
   const q = Q[qi], e = q.e, [tl, tc] = FORM_LABEL[q.f];
-  const tag = q.retry ? '<span class="qtag">もういちど</span>' : q.review ? '<span class="qtag rev">ふくしゅう</span>' : '';
+  const tag = q.review ? '<span class="qtag rev">ふくしゅう</span>' : '<span class="qtag fresh">新しい字</span>';
+  window.scrollTo(0,0);
+  if(q.f==='write') {
+    drawQuestion(q,tag); shownAt=Date.now();
+    $('quiz').scrollIntoView({block:'start'});
+    return;
+  }
   let body, grid = '', opt = o => rb(o);
   if (q.f === 'read') {
     body = `<div class="qsen">${sentence(q, 'bold')}</div><div class="qask">線のついた言葉の読み方は？</div>`; grid = 'two';
@@ -579,7 +770,7 @@ function render() {
   } else if (q.f === 'mean') {
     body = `<div class="qword kj">${esc(q.w.w)}</div><div class="qask">この言葉の意味として正しいものは？</div>`;
   } else {
-    body = `<div class="qsen">${sentence(q, 'box')}</div><div class="qhint">意味：${rb(q.w.m)}</div><div class="qask">□に入る漢字はどれ？</div>`; grid = 'four';
+    body = `<div class="qsen">${sentence(q, 'box')}</div><div class="qask">□に入る漢字はどれ？</div>`; grid = 'four';
     opt = o => `<span class="kc kj">${esc(o)}</span>`;
   }
   $('qcard').innerHTML = `<div class="qtop"><span class="qtype ${tc}">${tl}</span>${tag}</div>${body}
@@ -590,8 +781,8 @@ function render() {
 }
 function record(q, ok, sec) {
   const k = q.e.k, s = q.s, t = TODAY(), dk = dayKey(t);
-  const op = { kind: 'ans', at: stamp(), day: dk, k, u: q.e.unit, f: q.f, sk: s, ok, retry: !!q.retry, sec };
-  if (!q.retry) {   // the in-set retry is logged but doesn't move the schedule
+  const op = { kind: 'ans', at: stamp(), day: dk, k, u: q.e.unit, f: q.f, sk: s, ok, retry: false, sec };
+  {
     const st = { b: 0, due: dk, n: 0, ok: 0, miss: 0, ...(ST(k, s) || {}) };
     st.n++; st.last = op.at;
     if (ok) { st.ok++; st.b = Math.min(st.b + 1, INTERVAL.length - 1); st.due = dayKey(t + INTERVAL[st.b]); }
@@ -609,13 +800,15 @@ function kanjiCard(e, q) {
     ${q ? `<dt>れい文</dt><dd>${sentence(q, 'ruby')}</dd>` : ''}</dl></div>`;
 }
 function answer(i) {
-  const q = Q[qi], ok = q.opts[i] === q.ans, sec = Math.round((Date.now() - shownAt) / 100) / 10;
+  if (results.length>qi) return;
+  const q=Q[qi], written=q.f==='write';
+  const ok=(written ? i : q.opts[i])===q.ans, sec=Math.round((Date.now()-shownAt)/100)/10;
   results.push(ok);
-  record(q, ok, sec);
-  if (!ok && !q.retry) {
-    setMeta.missed.push(q.e.k);
-    const at = Math.min(Q.length, qi + 4);  // ask again a few questions later, in another form
-    Q.splice(at, 0, { ...makeQ(q, q.f, q.wi), retry: true });
+  record(q,ok,sec);
+  if(!ok) setMeta.missed.push(q.e.k);
+  if(written){
+    $('toChoice').hidden=true;
+    $('pad').innerHTML='<div class="qask">自分の答え　'+esc(i||'わからない')+'　／　正解　'+esc(q.ans)+'</div>';
   }
   $('qcard').querySelectorAll('.ch').forEach((b, j) => {
     b.disabled = true;
@@ -623,21 +816,20 @@ function answer(i) {
   });
   $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'ng'}">
       <div class="head">${ok ? 'ナイスショット！' : 'おしい！'}</div>
-      ${!ok && !q.retry ? '<div class="again">この漢字は、このあともう一度出るよ</div>' : ''}
+      ${!ok ? '<div class="again">つぎのセットで、またれんしゅうしよう</div>' : ''}
       ${kanjiCard(q.e, q)}</div>
       <button class="next" id="next">${qi + 1 < Q.length ? 'つぎへ' : 'けっかを見る'}</button>`;
   pips();
-  $('next').addEventListener('click', () => { qi++; qi < Q.length ? render() : finish(); });
+  $('next').addEventListener('click', () => { qi++; qi < Q.length ? render() : finish(); },{once:true});
   $('next').focus({ preventScroll: true });
   $('fb').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 function finish() {
-  const main = Q.map((q, i) => [q, results[i]]).filter(([q]) => !q.retry);
-  const ok = main.filter(([, r]) => r).length, n = main.length, r = ok / n;
-  const set = { kind: 'set', at: stamp(new Date(setMeta.at)), day: dayKey(TODAY()), mode: S.t, range: rangeLabel(), n, ok, missed: setMeta.missed };
+  const ok=results.filter(Boolean).length, n=SIZE, r=ok/n;
+  const set = { kind: 'set', at: stamp(new Date(setMeta.at)), day: dayKey(TODAY()), mode: 'mix', range: Q.some(q=>!q.review&&!inRange(q.e))?'ぜんぶ':rangeLabel(), n, ok, missed: setMeta.missed };
   state.sets = (state.sets || []).concat([{ at: set.at, mode: set.mode, range: set.range, n, ok, missed: set.missed }]).slice(-40);
   push(set);
-  if(location.search.includes('from=quest') && n>0){
+  if(location.search.includes('from=quest') && results.length===SIZE){
     $('questDone').style.display='inline-block';
     const back=document.querySelector('a[href="https://kouki-quest-court.localsquirrel32.chatgpt.site/"]');
     if(back)back.href=$('questDone').href;
@@ -755,7 +947,7 @@ $('home2').addEventListener('click', () => { refreshHome(); show('home'); });
 $('quit').addEventListener('click', () => { refreshHome(); show('home'); });
 $('tabKid').addEventListener('click', () => { if ($('home').hidden && !$('quiz').hidden && !confirm('れんしゅうをやめますか？')) return; refreshHome(); show('home'); });
 $('tabParent').addEventListener('click', () => { if (!$('quiz').hidden && !confirm('れんしゅうをやめて、おうちの人の画面に行きますか？')) return; renderParent(); show('parent'); });
-bindChips('nChips', 'n', true); bindChips('tChips', 't'); bindChips('sChips', 's'); bindChips('rChips', 'r');
+bindChips('rChips', 'r');
 setSync();
 
 loadData().then(d => {
